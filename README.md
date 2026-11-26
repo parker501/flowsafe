@@ -81,8 +81,8 @@ tiles and fonts need a network connection.
 
 ## Team — DuoForm
 
-- **Arvello (Vello)** — frontend, maps, design
-- **Maxi** — backend, data, everything else
+- **Arvello (Vello)** — frontend, maps, design · [@parker501](https://github.com/parker501)
+- **Maxi** — backend, data, everything else · [@todimax70-ui](https://github.com/todimax70-ui)
 
 Two students from Palembang, Indonesia.
 
