@@ -6,11 +6,11 @@
 
    Behaviour
    • The choice is remembered in localStorage ("flowsafe_sound").
-   • The button always shows the real state: if the browser blocks autoplay
-     the icon flips to "off" and one click starts the sound (a click is a
-     valid autoplay gesture, so it always succeeds).
-   • Nothing starts from a stray click on the page — only the button (or an
-     explicit FlowSafeSFX.play() call) turns the ambience on.
+   • The icon flips on the click itself; the audio catches up (a short
+     volume fade), so pressing mute never looks like it did nothing.
+   • If the browser blocks autoplay the icon shows "off" and one click
+     starts the sound (a click is a valid autoplay gesture).
+   • Nothing starts from a stray click on the page.
    • Labels follow the site language ("flowsafe:lang" event, EN / ID).
 */
 (() => {
@@ -18,6 +18,7 @@
   window.__flowsafeSfxLoaded = true;
 
   const VOLUME = 0.3;
+  const FADE_MS = 180;
   const RAIN_SRC = "sound_sfx/rain.mp3";
   const STORM_SRC = "sound_sfx/storm.mp3";
   const STORE_KEY = "flowsafe_sound";
@@ -26,8 +27,8 @@
     en: {
       on: "Sound on",
       off: "Sound off",
-      onAria: "Rain sound effect is playing. Press to mute it.",
-      offAria: "Rain sound effect is muted. Press to unmute it.",
+      onAria: "Rain sound effect is on. Press to mute it.",
+      offAria: "Rain sound effect is muted. Press to turn it on.",
       unavailable: "Sound effect unavailable",
     },
     id: {
@@ -75,8 +76,14 @@
     audio.src = RAIN_SRC;
   }
 
+  /* wantSound = what the visitor asked for, blocked = autoplay was refused,
+     broken = the file could not be loaded. The icon follows these three
+     flags, never the raw audio element, so a click is instant. */
   let wantSound = readPref();
+  let blocked = false;
   let broken = false;
+
+  const isOn = () => wantSound && !blocked && !broken;
 
   /* ---------------- the toggle button ---------------- */
   function currentLang() {
@@ -94,31 +101,79 @@
   btn.className = "fs-sound";
   btn.setAttribute("aria-pressed", "false");
   btn.innerHTML = `
-    <svg class="fs-sound-ico" width="18" height="18" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-         stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" />
-      <path class="fs-sound-wave" d="M15.6 9.2a4 4 0 0 1 0 5.6" />
-      <path class="fs-sound-wave" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" />
-      <path class="fs-sound-slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
-    </svg>
-    <span class="fs-sound-label">Sound on</span>
+    <span class="fs-sound-icon" aria-hidden="true">
+      <svg class="fs-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" />
+        <path d="M15.6 9.2a4 4 0 0 1 0 5.6" />
+        <path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" />
+      </svg>
+      <svg class="fs-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" />
+        <path d="M15.8 9.7l4.4 4.6M20.2 9.7l-4.4 4.6" />
+      </svg>
+    </span>
+    <span class="fs-sound-tip"></span>
   `;
   document.body.appendChild(btn);
 
-  const label = btn.querySelector(".fs-sound-label");
+  const tip = btn.querySelector(".fs-sound-tip");
 
   function paint() {
-    const on = !audio.paused && !broken;
+    const on = isOn();
     const c = COPY[lang] || COPY.en;
+    const text = broken ? c.unavailable : on ? c.on : c.off;
     btn.classList.toggle("is-on", on);
     btn.classList.toggle("is-off", !on);
     btn.setAttribute("aria-pressed", String(on));
     btn.setAttribute("aria-label", broken ? c.unavailable : on ? c.onAria : c.offAria);
-    btn.title = broken ? c.unavailable : on ? c.onAria : c.offAria;
     if (broken) btn.setAttribute("disabled", "");
     else btn.removeAttribute("disabled");
-    if (label) label.textContent = on ? c.on : c.off;
+    if (tip) tip.textContent = text;
+  }
+
+  /* Show the label for a moment after a tap, so touch users get feedback
+     even though they cannot hover. Purely visual — never affects layout. */
+  let flashTimer = null;
+  function flashTip() {
+    btn.classList.add("is-flashing");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => btn.classList.remove("is-flashing"), 1400);
+  }
+
+  /* ---------------- volume fade ----------------
+     A short fade avoids the click/pop of cutting a looping track and keeps
+     the visual feedback instant while the sound follows. */
+  let fadeTimer = null;
+
+  function stopFade() {
+    if (fadeTimer !== null) {
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+  }
+
+  function fadeTo(target, done) {
+    stopFade();
+    const start = audio.volume;
+    if (Math.abs(target - start) < 0.02) {
+      audio.volume = target;
+      if (done) done();
+      return;
+    }
+    const steps = 6;
+    let i = 0;
+    fadeTimer = setInterval(() => {
+      i += 1;
+      const v = start + (target - start) * (i / steps);
+      audio.volume = Math.min(1, Math.max(0, v));
+      if (i >= steps) {
+        stopFade();
+        audio.volume = target;
+        if (done) done();
+      }
+    }, FADE_MS / steps);
   }
 
   /* ---------------- play / pause ---------------- */
@@ -126,11 +181,19 @@
     wantSound = true;
     savePref(true);
     if (broken) await loadSource(RAIN_SRC);
+    wantSound = true;
+    paint();
     try {
-      audio.volume = VOLUME;
+      stopFade();
+      audio.volume = 0; // fade in from silence so there is no pop
       await audio.play();
+      blocked = false;
+      paint();
+      fadeTo(VOLUME);
       return true;
     } catch {
+      audio.volume = VOLUME;
+      blocked = true;
       paint();
       return false;
     }
@@ -139,34 +202,50 @@
   function pause() {
     wantSound = false;
     savePref(false);
-    audio.pause();
+    blocked = false;
+    paint(); // instant feedback; the audio follows the fade
+    if (audio.paused) {
+      stopFade();
+      audio.volume = VOLUME;
+      return;
+    }
+    fadeTo(0, () => {
+      audio.pause();
+      audio.volume = VOLUME; // next play() starts from silence anyway
+    });
   }
 
   function toggle() {
-    if (!audio.paused) pause();
+    /* Follow the icon, not the stored preference: if autoplay was blocked the
+       icon reads "off" while wantSound is still true, and one click must start
+       the sound rather than silently muting the preference. */
+    if (isOn()) pause();
     else play();
+    flashTip();
   }
 
   /* Replace the source (risk-based ambience) and keep the volume/loop sane. */
   async function loadSource(src) {
+    stopFade();
     audio.src = src;
     audio.load();
     audio.volume = VOLUME;
     audio.loop = true;
     broken = false;
+    blocked = false;
   }
 
-  btn.addEventListener("click", () => {
-    toggle();
-  });
+  btn.addEventListener("click", toggle);
 
-  /* Keep the icon honest even when the audio is paused/played elsewhere. */
-  audio.addEventListener("play", paint);
-  audio.addEventListener("pause", paint);
+  /* If the browser blocks the first autoplay attempt, the icon has to say so. */
+  audio.addEventListener("play", () => {
+    blocked = false;
+    paint();
+  });
 
   /* Some browsers pause the track when the tab is hidden; nudge it back. */
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && wantSound && audio.paused && !broken) {
+    if (!document.hidden && wantSound && !blocked && !broken && audio.paused) {
       audio.play().catch(() => paint());
     }
   });
@@ -194,14 +273,10 @@
   window.changeFloodSound = function changeFloodSound(riskLevel) {
     const nextSrc = riskLevel === "high" ? STORM_SRC : RAIN_SRC;
     if ((audio.currentSrc || audio.src || "").endsWith(nextSrc)) return;
-    if (!wantSound || broken) {
-      /* remember the target without touching playback */
-      loadSource(nextSrc).then(paint);
-      return;
-    }
+    const wasOn = isOn();
     loadSource(nextSrc).then(() => {
-      if (wantSound) audio.play().catch(() => paint());
       paint();
+      if (wasOn) audio.play().catch(() => paint());
     });
   };
 
@@ -217,7 +292,7 @@
       return !audio.paused;
     },
     get enabled() {
-      return !audio.paused && !broken;
+      return isOn();
     },
   };
 
@@ -236,12 +311,19 @@
 
   paint();
 
-  /* Try to start immediately; a blocked autoplay simply leaves the button
-     showing "off" until the visitor presses it. */
+  /* Try to start immediately. A refused autoplay flips the icon to "off"
+     until the visitor presses it — never a surprise sound on a stray click. */
   if (wantSound) {
-    audio.play().catch(() => {
-      /* autoplay blocked: stay quiet and let the button do the work */
-      paint();
-    });
+    audio.volume = VOLUME;
+    audio
+      .play()
+      .then(() => {
+        blocked = false;
+        paint();
+      })
+      .catch(() => {
+        blocked = true;
+        paint();
+      });
   }
 })();

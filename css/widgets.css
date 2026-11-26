@@ -7,21 +7,20 @@
 */
 
 /* ---------------- Rain sound toggle ---------------- */
-/* A small icon button that mirrors the chat launcher on the opposite corner.
-   It stays compact (44px) so it never covers the map legends that sit in the
-   bottom-left of the map cards; the label slides out on hover / focus so the
-   control is still self-explanatory. JS (js/sfx.js) creates the button and
-   flips .is-on / .is-off. */
+/* A fixed 44x44 icon button that mirrors the chat launcher on the opposite
+   corner. Its box NEVER changes size — the label is a tooltip that floats
+   beside it, so toggling between "Sound on" and "Sound off" (different text
+   widths) can't re-measure the button. Only opacity/transform animate, which
+   is what keeps the mute/unmute click perfectly still.
+   JS (js/sfx.js) creates the button and flips .is-on / .is-off. */
 .fs-sound {
   position: fixed;
   left: 20px;
   bottom: 20px;
   z-index: 2100;
 
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -34,17 +33,19 @@
   cursor: pointer;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
   transition:
-    width 0.2s ease,
-    gap 0.2s ease,
-    padding 0.2s ease,
     background 0.18s ease,
     border-color 0.18s ease,
-    color 0.18s ease;
+    color 0.18s ease,
+    transform 0.12s ease;
 }
 
 .fs-sound:hover {
   background: #1a1a1d;
   border-color: #3a3a41;
+}
+
+.fs-sound:active {
+  transform: scale(0.94);
 }
 
 .fs-sound:focus-visible {
@@ -57,54 +58,76 @@
   opacity: 0.55;
 }
 
-.fs-sound-ico {
-  flex: none;
+/* Both icons sit in the same box and cross-fade — no reflow, no jumping. */
+.fs-sound-icon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
-/* icon states: waves while playing, a small cross while muted */
-.fs-sound-wave,
-.fs-sound-slash {
-  transition: opacity 0.18s ease;
+.fs-sound-icon svg {
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
 }
 
-.fs-sound-slash {
+.fs-sound-on {
+  opacity: 1;
+  transform: none;
+}
+
+.fs-sound-off {
   opacity: 0;
+  transform: scale(0.8);
 }
 
 .fs-sound.is-off {
   color: #9d9da4;
 }
 
-.fs-sound.is-off .fs-sound-wave {
+.fs-sound.is-off .fs-sound-on {
   opacity: 0;
+  transform: scale(0.8);
 }
 
-.fs-sound.is-off .fs-sound-slash {
+.fs-sound.is-off .fs-sound-off {
   opacity: 1;
+  transform: none;
 }
 
-/* the label only exists while the button is hovered or focused */
-.fs-sound-label {
-  max-width: 0;
-  overflow: hidden;
+/* Floating label — absolutely positioned, so it is invisible to layout. */
+.fs-sound-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 1;
+
+  padding: 7px 11px;
+  border: 1px solid #3a3a41;
+  border-radius: 9px;
+  background: #1a1a1d;
+  color: #f4f4f5;
+  font: 600 12px/1 Inter, system-ui, sans-serif;
   white-space: nowrap;
+
   opacity: 0;
+  pointer-events: none;
+  transform: translate(-6px, -50%);
   transition:
-    max-width 0.2s ease,
-    opacity 0.16s ease;
+    opacity 0.16s ease,
+    transform 0.16s ease;
 }
 
-.fs-sound:hover,
-.fs-sound:focus-visible {
-  gap: 8px;
-  padding: 0 14px 0 12px;
-  width: auto;
-}
-
-.fs-sound:hover .fs-sound-label,
-.fs-sound:focus-visible .fs-sound-label {
-  max-width: 96px;
+.fs-sound:hover .fs-sound-tip,
+.fs-sound:focus-visible .fs-sound-tip,
+.fs-sound.is-flashing .fs-sound-tip {
   opacity: 1;
+  transform: translate(0, -50%);
 }
 
 /* ---------------- Chat helper ---------------- */
@@ -390,18 +413,19 @@
     bottom: 16px;
   }
 
-  /* touch screens have no hover: keep the compact icon, drop the reveal */
-  .fs-sound:hover,
-  .fs-sound:focus-visible {
-    gap: 0;
-    padding: 0;
-    width: 44px;
+  /* phones: the label sits above the button so it never runs into the
+     chat launcher, and it still appears briefly after a tap */
+  .fs-sound-tip {
+    left: 0;
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translate(0, 6px);
   }
 
-  .fs-sound:hover .fs-sound-label,
-  .fs-sound:focus-visible .fs-sound-label {
-    max-width: 0;
-    opacity: 0;
+  .fs-sound:hover .fs-sound-tip,
+  .fs-sound:focus-visible .fs-sound-tip,
+  .fs-sound.is-flashing .fs-sound-tip {
+    transform: translate(0, 0);
   }
 }
 
@@ -411,7 +435,8 @@
   .fs-chip,
   .fs-chat-send,
   .fs-sound,
-  .fs-sound-label {
+  .fs-sound-icon svg,
+  .fs-sound-tip {
     transition: none;
   }
 }
