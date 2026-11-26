@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowSafe — Flood Awareness for Sustainable Cities</title>
+    <meta
+      name="description"
+      content="FlowSafe combines rainfall readings, river levels, official alerts and community reports into one live flood map for Indonesia — see risk coming before the water rises. SDG 11 & 13."
+    />
+    <meta
+      property="og:title"
+      content="FlowSafe — Flood Awareness for Sustainable Cities"
+    />
+    <meta
+      property="og:description"
+      content="One live flood picture: rainfall, river levels, alerts and community reports for Indonesia."
+    />
+    <meta property="og:type" content="website" />
+
+    <!-- domain / site icon -->
+    <link rel="icon" type="image/svg+xml" href="images/FLOWSAFE_1.svg" />
+    <link rel="apple-touch-icon" href="images/FLOWSAFE_1.svg" />
+
+    <!-- fonts + map library (no API keys needed) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="css/home.css?v=11" />
+    <link rel="stylesheet" href="css/widgets.css?v=4" />
+  </head>
+  <body>
+    <!-- ================= NAVBAR ================= -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="home.html">
+          <img
+            class="brand-logo"
+            src="images/FLOWSAFE_2.svg"
+            alt="FlowSafe"
+            width="56"
+            height="56"
+          />
+          FLOWSAFE
+        </a>
+        <nav class="nav-links" id="navMenu">
+          <a class="active" href="home.html" data-i18n="navHome">Home</a>
+          <a href="floodmap.html" data-i18n="navMap">Flood Map</a>
+          <a href="data-trends.html" data-i18n="navTrends">Data Trends</a>
+          <a href="report.html" data-i18n="navReport">Report a Hazard</a>
+          <a href="safety-guide.html" data-i18n="navGuide">Safety Guide</a>
+          <a href="about_us.html" data-i18n="navAbout">About Us</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+          <button
+            class="lang-opt on"
+            type="button"
+            data-lang="en"
+            aria-pressed="true"
+          >
+            EN
+          </button>
+          <button
+            class="lang-opt"
+            type="button"
+            data-lang="id"
+            aria-pressed="false"
+          >
+            ID
+          </button>
+        </div>
+        <!-- mobile/tablet: dropdown language button -->
+        <div class="lang-drop">
+          <button
+            class="lang-drop-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="langMenu"
+            aria-label="Choose language / Pilih bahasa"
+          >
+            <span class="lang-label">EN</span>
+            <span class="lang-arrow">▼</span>
+          </button>
+          <div class="lang-drop-menu" id="langMenu" role="menu">
+            <button
+              class="lang-drop-opt"
+              type="button"
+              data-lang="en"
+              role="menuitem"
+            >
+              English
+            </button>
+            <button
+              class="lang-drop-opt"
+              type="button"
+              data-lang="id"
+              role="menuitem"
+            >
+              Bahasa Indonesia
+            </button>
+          </div>
+        </div>
+        <a class="btn solid nav-cta" href="report.html" data-i18n="navCta"
+          >Report Hazard</a
+        >
+        <button
+          class="nav-burger"
+          id="navBurger"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="navMenu"
+        >
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= HERO + FLOW BACKGROUND ================= -->
+    <section class="hero">
+      <canvas id="flow"></canvas>
+      <div class="hero-inner">
+        <div class="sdg-row">
+          <span class="sdg"
+            ><b>SDG 11</b>
+            <span data-i18n="sdg11">Sustainable Cities</span></span
+          >
+          <span class="sdg"
+            ><b>SDG 13</b> <span data-i18n="sdg13">Climate Action</span></span
+          >
+        </div>
+        <p class="eyebrow" data-i18n="eyebrow">
+          Community Flood Intelligence · Indonesia
+        </p>
+        <h1>
+          <span data-i18n="h1a">Every flood. Every street.</span><br /><em
+            data-i18n="h1em"
+            >One</em
+          ><span data-i18n="h1b"> live picture.</span>
+        </h1>
+        <p class="sub" data-i18n="heroSub">
+          FlowSafe combines rainfall readings, river levels, official alerts and
+          community reports into a single live flood map — so your city can see
+          risk coming, and act before the water rises.
+        </p>
+        <div class="cta">
+          <a class="btn solid" href="#liveMap"
+            ><span data-i18n="ctaMap">View Live Map</span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+          </a>
+          <a class="btn ghost" href="report.html" data-i18n="ctaReport"
+            >Report a Hazard</a
+          >
+        </div>
+      </div>
+
+      <!-- ===== MAP CARD: live demo map fed by the same dataset as Flood Map ===== -->
+      <div class="map-card" id="liveMap">
+        <div class="map-head">
+          <span class="live"><i></i>LIVE</span>
+          <span class="title" data-i18n="mapTitle"
+            >Flood Conditions — Indonesia</span
+          >
+          <span class="right">demo data · WIB</span>
+        </div>
+        <div class="map-body">
+          <aside class="feed-side" id="feedSide">
+            <h4 data-i18n="feedTitle">Latest Reports</h4>
+            <!-- items rendered by js/home.js from the demo dataset -->
+          </aside>
+          <div style="position: relative">
+            <div id="map"></div>
+            <div class="legend">
+              <b data-i18n="legendSeverity">River status</b>
+              <span
+                ><i class="dot low"></i
+                ><span data-i18n="sevLow">Normal</span></span
+              >
+              <span
+                ><i class="dot moderate"></i
+                ><span data-i18n="sevMod">Alert</span></span
+              >
+              <span
+                ><i class="dot high"></i
+                ><span data-i18n="sevHigh">Warning</span></span
+              >
+              <span
+                ><i class="dot critical"></i
+                ><span data-i18n="sevCrit">Danger</span></span
+              >
+              <span
+                ><i
+                  class="station"
+                  style="
+                    transform: none;
+                    border-radius: 50%;
+                    border-style: dashed;
+                  "
+                ></i
+                ><span data-i18n="legendRain">Rain station</span></span
+              >
+              <span
+                ><i class="hz"></i
+                ><span data-i18n="legendHaz">Verified hazard</span></span
+              >
+              <span
+                ><i class="shelter"></i
+                ><span data-i18n="legendSafe">Safe location</span></span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATS ================= -->
+    <main>
+      <div class="stats">
+        <div class="stat">
+          <b data-count="23" id="stReports">0</b
+          ><span data-i18n="statReports">community reports</span>
+        </div>
+        <div class="stat">
+          <b data-count="25" id="stStations">0</b
+          ><span data-i18n="statStations">monitoring stations</span>
+        </div>
+        <div class="stat">
+          <b data-count="13" id="stRoads">0</b
+          ><span data-i18n="statRoads">roads flagged</span>
+        </div>
+        <div class="stat">
+          <b data-count="6" id="stGroups">0</b
+          ><span data-i18n="statGroups">island groups covered</span>
+        </div>
+      </div>
+
+      <!-- ================= PROBLEM → SOLUTION ================= -->
+      <section class="section">
+        <div class="sec-head">
+          <p class="kicker" data-i18n="whyKicker">Why FlowSafe exists</p>
+          <h2 data-i18n="whyH2">
+            Flood information shouldn't be a scavenger hunt.
+          </h2>
+          <p data-i18n="whyP">
+            During a flood, people check five different apps and still don't
+            know if the road ahead is safe. FlowSafe brings every signal into
+            one honest, monochrome picture.
+          </p>
+        </div>
+        <div class="problems">
+          <div class="prob">
+            <span class="num">01</span>
+            <h3 data-i18n="p1h">Scattered flood information</h3>
+            <p data-i18n="p1p">
+              Rainfall in one app, river levels in another, official alerts
+              somewhere else — none of it matched to your street.
+            </p>
+            <div class="fix">
+              <b data-i18n="fixLabel">Our fix:</b>
+              <span data-i18n="p1f"
+                >one dashboard combining rainfall, river levels, alerts and
+                community reports.</span
+              >
+            </div>
+          </div>
+          <div class="prob">
+            <span class="num">02</span>
+            <h3 data-i18n="p2h">Local hazards are poorly understood</h3>
+            <p data-i18n="p2p">
+              A general weather warning doesn't tell you which road is
+              underwater or which drain is overflowing.
+            </p>
+            <div class="fix">
+              <b data-i18n="fixLabel">Our fix:</b>
+              <span data-i18n="p2f"
+                >mapped monitoring stations and specific, street-level hazard
+                reports.</span
+              >
+            </div>
+          </div>
+          <div class="prob">
+            <span class="num">03</span>
+            <h3 data-i18n="p3h">Unreported local floods</h3>
+            <p data-i18n="p3p">
+              Residents know about a flooded road hours before any official
+              broadcast — that knowledge disappears.
+            </p>
+            <div class="fix">
+              <b data-i18n="fixLabel">Our fix:</b>
+              <span data-i18n="p3f"
+                >anyone can submit a location, time, description and photo, with
+                verification status.</span
+              >
+            </div>
+          </div>
+          <div class="prob">
+            <span class="num">04</span>
+            <h3 data-i18n="p4h">People lack safety awareness</h3>
+            <p data-i18n="p4p">
+              Knowing a flood is coming is useless if you don't know how to
+              prepare, respond or evacuate.
+            </p>
+            <div class="fix">
+              <b data-i18n="fixLabel">Our fix:</b>
+              <span data-i18n="p4f"
+                >preparation checklists, safe-response advice and official
+                emergency contacts.</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= THE 6 PAGES ================= -->
+      <section class="section">
+        <div class="sec-head">
+          <p class="kicker" data-i18n="expKicker">Explore the platform</p>
+          <h2 data-i18n="expH2">Six pages. One mission.</h2>
+        </div>
+        <div class="pages">
+          <a class="page-card" href="floodmap.html">
+            <span class="ico"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M9 20l-6 2V6l6-2 6 2 6-2v16l-6 2-6-2z" />
+                <path d="M9 4v16M15 6v16" /></svg
+            ></span>
+            <h3 data-i18n="pc1h">Interactive Flood Map</h3>
+            <p data-i18n="pc1p">
+              Monitoring stations, reported floods and road hazards on one live
+              map — grouped by island, filterable by hazard type.
+            </p>
+            <span class="go"
+              ><span data-i18n="pc1g">Open map</span> <span>→</span></span
+            >
+          </a>
+          <a class="page-card" href="data-trends.html">
+            <span class="ico"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M3 3v18h18" />
+                <path d="M7 15l4-6 4 3 5-8" /></svg
+            ></span>
+            <h3 data-i18n="pc2h">Data &amp; Trends</h3>
+            <p data-i18n="pc2p">
+              Rainfall and river-level charts, past and present, with timestamps
+              and source links.
+            </p>
+            <span class="go"
+              ><span data-i18n="pc2g">See trends</span> <span>→</span></span
+            >
+          </a>
+          <a class="page-card" href="report.html">
+            <span class="ico"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M12 20h9" />
+                <path
+                  d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"
+                /></svg
+            ></span>
+            <h3 data-i18n="pc3h">Report a Hazard</h3>
+            <p data-i18n="pc3p">
+              Submit a flooded location with time, description and an optional
+              photo. Status: pending → verified.
+            </p>
+            <span class="go"
+              ><span data-i18n="pc3g">Submit report</span> <span>→</span></span
+            >
+          </a>
+          <a class="page-card" href="safety-guide.html">
+            <span class="ico"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg
+            ></span>
+            <h3 data-i18n="pc4h">Flood Safety Guide</h3>
+            <p data-i18n="pc4p">
+              Preparation checklists, what to do during a flood, evacuation
+              guidance and emergency contacts.
+            </p>
+            <span class="go"
+              ><span data-i18n="pc4g">Get prepared</span> <span>→</span></span
+            >
+          </a>
+          <a class="page-card" href="data-trends.html">
+            <span class="ico"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 3" /></svg
+            ></span>
+            <h3 data-i18n="pc5h">Historical Trends</h3>
+            <p data-i18n="pc5p">
+              Understand how flood patterns in your area change over weeks,
+              monsoons and years.
+            </p>
+            <span class="go"
+              ><span data-i18n="pc5g">View history</span> <span>→</span></span
+            >
+          </a>
+          <a class="page-card" href="about_us.html">
+            <span class="ico"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg
+            ></span>
+            <h3 data-i18n="pc6h">About Us</h3>
+            <p data-i18n="pc6p">
+              Who we are, why we chose SDG 11 &amp; 13, and how FlowSafe helps
+              cities become flood-resilient.
+            </p>
+            <span class="go"
+              ><span data-i18n="pc6g">Meet the team</span> <span>→</span></span
+            >
+          </a>
+        </div>
+
+        <!-- ================= CTA BAND ================= -->
+        <div class="cta-band">
+          <div class="inner">
+            <p class="kicker">SDG 11 · SDG 13</p>
+            <h2 data-i18n="ctaBandH2">Safe cities are informed cities.</h2>
+            <p class="muted" style="margin: 14px 0 26px" data-i18n="ctaBandP">
+              FlowSafe supports Sustainable Development Goal 11 — making cities
+              inclusive, safe and resilient — and Goal 13 — strengthening
+              climate adaptation, one report at a time.
+            </p>
+            <a class="btn solid" href="safety-guide.html" data-i18n="ctaBandBtn"
+              >Learn how to stay safe</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span
+        ><b>FlowSafe</b> —
+        <span data-i18n="footL"
+          >Web Design &amp; Development Competition · built by DuoForm</span
+        ></span
+      >
+      <span
+        >Map data © OpenStreetMap contributors · tiles © Esri ·
+        <span data-i18n="footR">demo data is synthetic</span></span
+      >
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/home.js?v=12"></script>
+    <script src="js/sfx.js?v=3"></script>
+    <script src="js/chatbot.js?v=2"></script>
+  </body>
+</html>

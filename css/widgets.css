@@ -1,0 +1,460 @@
+/* ================= FLOWSAFE — SHARED WIDGETS =================
+   Two floating widgets shared by all six pages:
+     · the monochrome chat helper (bottom-right)
+     · the rain-sound toggle    (bottom-left)
+   Kept separate from the page CSS so every page gets exactly the same
+   widgets. Palette follows the site: #0a0a0b / #131315 / #1a1a1d / #26262b.
+*/
+
+/* ---------------- Rain sound toggle ---------------- */
+/* A small icon button that mirrors the chat launcher on the opposite corner.
+   It stays compact (44px) so it never covers the map legends that sit in the
+   bottom-left of the map cards; the label slides out on hover / focus so the
+   control is still self-explanatory. JS (js/sfx.js) creates the button and
+   flips .is-on / .is-off. */
+.fs-sound {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2100;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #26262b;
+  border-radius: 12px;
+  background: #131315;
+  color: #f4f4f5;
+
+  font: 600 13px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  transition:
+    width 0.2s ease,
+    gap 0.2s ease,
+    padding 0.2s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.fs-sound:hover {
+  background: #1a1a1d;
+  border-color: #3a3a41;
+}
+
+.fs-sound:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fs-sound:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.fs-sound-ico {
+  flex: none;
+}
+
+/* icon states: waves while playing, a small cross while muted */
+.fs-sound-wave,
+.fs-sound-slash {
+  transition: opacity 0.18s ease;
+}
+
+.fs-sound-slash {
+  opacity: 0;
+}
+
+.fs-sound.is-off {
+  color: #9d9da4;
+}
+
+.fs-sound.is-off .fs-sound-wave {
+  opacity: 0;
+}
+
+.fs-sound.is-off .fs-sound-slash {
+  opacity: 1;
+}
+
+/* the label only exists while the button is hovered or focused */
+.fs-sound-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.2s ease,
+    opacity 0.16s ease;
+}
+
+.fs-sound:hover,
+.fs-sound:focus-visible {
+  gap: 8px;
+  padding: 0 14px 0 12px;
+  width: auto;
+}
+
+.fs-sound:hover .fs-sound-label,
+.fs-sound:focus-visible .fs-sound-label {
+  max-width: 96px;
+  opacity: 1;
+}
+
+/* ---------------- Chat helper ---------------- */
+.fs-chat {
+  position: relative;
+  z-index: 2100;
+}
+
+.fs-chat-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2100;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 12px 16px;
+  border: 1px solid #26262b;
+  border-radius: 12px;
+  background: #131315;
+  color: #f4f4f5;
+
+  font: 600 13px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.fs-chat-launcher:hover {
+  background: #1a1a1d;
+  border-color: #3a3a41;
+}
+
+.fs-chat-launcher:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fs-chat-launcher svg {
+  flex: none;
+}
+
+.fs-chat-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 84px;
+  z-index: 2100;
+
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 40px));
+  height: min(520px, calc(100vh - 120px));
+  overflow: hidden;
+
+  background: #0a0a0b;
+  color: #f4f4f5;
+  border: 1px solid #26262b;
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s;
+}
+
+.fs-chat.is-open .fs-chat-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.fs-chat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #131315;
+  border-bottom: 1px solid #26262b;
+}
+
+.fs-chat-head strong {
+  display: block;
+  font: 700 14px "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.fs-chat-status {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #9d9da4;
+}
+
+.fs-chat-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #3a3a41;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f4f5;
+  font: 400 19px/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+.fs-chat-close:hover {
+  background: #1a1a1d;
+  border-color: #6a6a72;
+}
+
+.fs-chat-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fs-chat-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: none;
+}
+
+.fs-chat-log::-webkit-scrollbar {
+  display: none;
+}
+
+.fs-msg {
+  max-width: 86%;
+  padding: 10px 12px;
+  border: 1px solid #26262b;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fs-msg.bot {
+  align-self: flex-start;
+  background: #1a1a1d;
+  color: #f4f4f5;
+  border-bottom-left-radius: 4px;
+}
+
+.fs-msg.user {
+  align-self: flex-end;
+  background: #f4f4f5;
+  color: #0a0a0b;
+  border-color: #f4f4f5;
+  border-bottom-right-radius: 4px;
+}
+
+.fs-msg a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fs-msg strong {
+  font-weight: 700;
+}
+
+.fs-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.fs-chip {
+  padding: 6px 10px;
+  border: 1px solid #3a3a41;
+  border-radius: 999px;
+  background: transparent;
+  color: #d4d4d8;
+  font: 500 11.5px/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.fs-chip:hover {
+  background: #1a1a1d;
+  border-color: #6a6a72;
+  color: #fff;
+}
+
+.fs-chip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fs-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #131315;
+  border-top: 1px solid #26262b;
+}
+
+.fs-chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #26262b;
+  border-radius: 9px;
+  outline: none;
+  background: #0a0a0b;
+  color: #f4f4f5;
+  font: 400 13px/1.3 Inter, system-ui, sans-serif;
+}
+
+.fs-chat-input::placeholder {
+  color: #6e6e76;
+}
+
+.fs-chat-input:focus {
+  border-color: #6a6a72;
+}
+
+.fs-chat-send {
+  padding: 0 14px;
+  border: 1px solid #f4f4f5;
+  border-radius: 9px;
+  background: #f4f4f5;
+  color: #0a0a0b;
+  font: 600 12.5px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.fs-chat-send:hover {
+  background: #d9d9de;
+  border-color: #d9d9de;
+}
+
+.fs-chat-send:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .fs-chat-launcher {
+    right: 16px;
+    bottom: 16px;
+    padding: 12px;
+  }
+
+  .fs-chat-launcher-label {
+    display: none;
+  }
+
+  .fs-chat-panel {
+    right: 12px;
+    left: 12px;
+    bottom: 76px;
+    width: auto;
+    height: min(72vh, 520px);
+  }
+
+  .fs-sound {
+    left: 16px;
+    bottom: 16px;
+  }
+
+  /* touch screens have no hover: keep the compact icon, drop the reveal */
+  .fs-sound:hover,
+  .fs-sound:focus-visible {
+    gap: 0;
+    padding: 0;
+    width: 44px;
+  }
+
+  .fs-sound:hover .fs-sound-label,
+  .fs-sound:focus-visible .fs-sound-label {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-chat-launcher,
+  .fs-chat-panel,
+  .fs-chip,
+  .fs-chat-send,
+  .fs-sound,
+  .fs-sound-label {
+    transition: none;
+  }
+}
+
+@media print {
+  .fs-chat,
+  .fs-sound {
+    display: none !important;
+  }
+}
+
+/* ================= SHARED RESPONSIVE FIXES =================
+   widgets.css is loaded after every page stylesheet, so these rules are
+   the single place to correct behaviour that must match on all six pages.
+   Keep page-specific layout in the page CSS; only the shared chrome
+   (navigation) is patched here.
+*/
+
+@media (max-width: 920px) {
+  /* The mobile menu used to be 97% opaque, so hero headlines ghosted
+     through the links. Give the card a solid surface, keep it inside the
+     viewport on short screens, and let it scroll if the list is long. */
+  .nav-links {
+    background: #131315;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Short landscape phones: tuck the floating controls into the corners. */
+@media (max-height: 480px) {
+  .fs-sound {
+    bottom: 12px;
+    left: 12px;
+  }
+
+  .fs-chat-launcher {
+    bottom: 12px;
+    right: 12px;
+  }
+}

@@ -1,0 +1,17 @@
+# ---- OS noise ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- editors / tooling ----
+.vscode/
+.idea/
+*.swp
+
+# ---- python (refresh_demo.py) ----
+__pycache__/
+*.py[cod]
+
+# ---- logs / temp ----
+*.log

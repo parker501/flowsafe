@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowSafe — About Us</title>
+
+    <!-- domain / site icon -->
+    <link rel="icon" type="image/svg+xml" href="images/FLOWSAFE_1.svg" />
+    <link rel="apple-touch-icon" href="images/FLOWSAFE_1.svg" />
+
+    <!-- fonts + map library (no API keys needed) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="css/about_us.css?v=10" />
+    <link rel="stylesheet" href="css/widgets.css?v=4" />
+  </head>
+  <body>
+    <!-- ================= NAVBAR ================= -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="home.html">
+          <img
+            class="brand-logo"
+            src="images/FLOWSAFE_2.svg"
+            alt="FlowSafe"
+            width="56"
+            height="56"
+          />
+          FLOWSAFE
+        </a>
+        <nav class="nav-links" id="navMenu">
+          <a href="home.html" data-i18n="navHome">Home</a>
+          <a href="floodmap.html" data-i18n="navMap">Flood Map</a>
+          <a href="data-trends.html" data-i18n="navTrends">Data Trends</a>
+          <a href="report.html" data-i18n="navReport">Report a Hazard</a>
+          <a href="safety-guide.html" data-i18n="navGuide">Safety Guide</a>
+          <a class="active" href="about_us.html" data-i18n="navAbout">About Us</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+          <button
+            class="lang-opt on"
+            type="button"
+            data-lang="en"
+            aria-pressed="true"
+          >
+            EN
+          </button>
+          <button
+            class="lang-opt"
+            type="button"
+            data-lang="id"
+            aria-pressed="false"
+          >
+            ID
+          </button>
+        </div>
+        <!-- mobile/tablet: dropdown language button -->
+        <div class="lang-drop">
+          <button
+            class="lang-drop-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="langMenu"
+            aria-label="Choose language / Pilih bahasa"
+          >
+            <span class="lang-label">EN</span>
+            <span class="lang-arrow">▼</span>
+          </button>
+          <div class="lang-drop-menu" id="langMenu" role="menu">
+            <button
+              class="lang-drop-opt"
+              type="button"
+              data-lang="en"
+              role="menuitem"
+            >
+              English
+            </button>
+            <button
+              class="lang-drop-opt"
+              type="button"
+              data-lang="id"
+              role="menuitem"
+            >
+              Bahasa Indonesia
+            </button>
+          </div>
+        </div>
+        <a class="btn solid nav-cta" href="report.html" data-i18n="navCta"
+          >Report Hazard</a
+        >
+        <button
+          class="nav-burger"
+          id="navBurger"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="navMenu"
+        >
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= HERO (with rain) ================= -->
+    <section class="hero">
+      <canvas id="rain"></canvas>
+      <div class="hero-inner">
+        <p class="eyebrow">About FlowSafe · The people behind the map</p>
+        <h1>
+          Two students. One obsession:<br />building things that
+          <em>actually help.</em>
+        </h1>
+        <p class="sub">
+          We're Arvello and Maxi — two IT students who met over code and
+          Wuthering Waves, and ended up building a flood-awareness platform for
+          our own city. This is the story behind the map.
+        </p>
+      </div>
+    </section>
+
+    <main>
+      <!-- ================= ABOUT SPLIT (like your wireframe) ================= -->
+      <div class="split">
+        <div class="reveal">
+          <img
+            class="photo"
+            src="images/DUOFORM_PIC.jpg"
+            alt="The FlowSafe team"
+          />
+          <p class="photo-cap">The duo behind FlowSafe.</p>
+        </div>
+        <div>
+          <div class="about-block reveal">
+            <p class="kicker">Who we are</p>
+            <h2>Hi, we're DuoForm — Arvello &amp; Maxi.</h2>
+            <p>
+              We're DuoForm, a two-person team of IT students from Palembang.
+              One of us lives in the front end — layout, typography, maps and
+              the tiny details that make a page feel finished. The other lives
+              in the back end, wiring data together and keeping everything
+              running when the front end gets ambitious.
+            </p>
+            <p>
+              We met through school projects and bonded over late-night coding
+              sessions and too many rounds of Wuthering Waves. When we found out
+              how hard it was for people around us to tell whether a road was
+              actually flooded, we decided to build the tool we wished existed.
+              FlowSafe is our answer: one map, clear information, and a way for
+              residents to look out for each other.
+            </p>
+            <div class="sdg-chips">
+              <span class="sdg"><b>SDG 11</b> Sustainable Cities</span>
+              <span class="sdg"><b>SDG 13</b> Climate Action</span>
+            </div>
+          </div>
+          <div class="about-block reveal">
+            <p class="kicker">Why flood safety?</p>
+            <h2>Because a map shouldn't need five apps to understand.</h2>
+            <p>
+              Flood information is scattered. Rainfall readings, river levels,
+              sea levels, official alerts and community reports all live in
+              different places, so people have to check multiple sources just to
+              understand what is happening near them.
+            </p>
+            <p>
+              FlowSafe brings it all into one clear view. We combine monitored
+              stations, verified hazards and resident reports on a single map,
+              explain what those conditions mean for specific roads and
+              neighbourhoods, and give people a simple way to report floods with
+              a location, time, description and photo. We also share preparation
+              checklists, safe response advice and official emergency contacts
+              because awareness should lead to action, not confusion.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= MARQUEE ================= -->
+      <div class="marquee reveal" aria-hidden="true">
+        <div class="marquee-track">
+          <span
+            >WE LOVE <i>CODING</i> ✦ WE LOVE <i>GAMES</i> ✦ WE LOVE
+            <i>WEBSITES</i> ✦ WE LOVE <i>PYTHON</i> ✦ WE LOVE <i>GITHUB</i> ✦ WE
+            LOVE <i>LINUX</i> ✦ WE LOVE <i>CLEAN CSS</i> ✦ WE LOVE
+            <i>BUILDING APPS</i> ✦
+          </span>
+          <span
+            >WE LOVE <i>CODING</i> ✦ WE LOVE <i>GAMES</i> ✦ WE LOVE
+            <i>WEBSITES</i> ✦ WE LOVE <i>PYTHON</i> ✦ WE LOVE <i>GITHUB</i> ✦ WE
+            LOVE <i>LINUX</i> ✦ WE LOVE <i>CLEAN CSS</i> ✦ WE LOVE
+            <i>BUILDING APPS</i> ✦
+          </span>
+        </div>
+      </div>
+
+      <!-- ================= WHAT WE LOVE DOING (book cards) ================= -->
+      <section class="section personality-section">
+        <div class="sec-head reveal">
+          <p class="kicker">The personality part</p>
+          <h2>Things we genuinely love doing.</h2>
+          <p>
+            Coding, gaming, and co-op adventures — this is us when we're not
+            staring at flood maps. Half our ideas start in a game lobby and end
+            up in a code editor.
+          </p>
+        </div>
+        <!-- BOOK CARDS · each card is a page that turns to reveal the photo -->
+        <div class="loves">
+          <div class="love reveal" tabindex="0">
+            <img
+              class="love-photo"
+              src="images/love-01-websites.jpg"
+              alt="Late-night workspace with code on two screens"
+              loading="lazy"
+            />
+            <div class="love-page">
+              <span class="love-num">01</span>
+              <h3>Making websites</h3>
+              <p>
+                HTML, CSS, JavaScript — we build stuff that actually works and
+                looks clean.
+              </p>
+            </div>
+            <div class="page-curl" aria-hidden="true"></div>
+            <span class="love-cap" aria-hidden="true">Making websites</span>
+          </div>
+
+          <div class="love reveal" tabindex="0">
+            <img
+              class="love-photo"
+              src="images/love-02-games.jpg"
+              alt="Hand holding a game controller"
+              loading="lazy"
+            />
+            <div class="love-page">
+              <span class="love-num">02</span>
+              <h3>Playing games</h3>
+              <p>Late night matches, clutch plays, and too much screen time.</p>
+            </div>
+            <div class="page-curl" aria-hidden="true"></div>
+            <span class="love-cap" aria-hidden="true">Playing games</span>
+          </div>
+
+          <div class="love reveal" tabindex="0">
+            <img
+              class="love-photo"
+              src="images/love-03-code.jpg"
+              alt="Terminal full of code, close up"
+              loading="lazy"
+            />
+            <div class="love-page">
+              <span class="love-num">03</span>
+              <h3>Love to code</h3>
+              <p>
+                Python, JavaScript, whatever compiles if it breaks, we fix it.
+              </p>
+            </div>
+            <div class="page-curl" aria-hidden="true"></div>
+            <span class="love-cap" aria-hidden="true">Love to code</span>
+          </div>
+
+          <div class="love reveal" tabindex="0">
+            <img
+              class="love-photo"
+              src="images/love-04-tinkering.jpg"
+              alt="Arduino board wired up on a breadboard"
+              loading="lazy"
+            />
+            <div class="love-page">
+              <span class="love-num">04</span>
+              <h3>Tinkering with tech</h3>
+              <p>
+                Arduino, Raspberry Pi, Linux — if it has wires, we're into it.
+              </p>
+            </div>
+            <div class="page-curl" aria-hidden="true"></div>
+            <span class="love-cap" aria-hidden="true">Tinkering with tech</span>
+          </div>
+
+          <div class="love reveal" tabindex="0">
+            <img
+              class="love-photo"
+              src="images/love-05-debugging.jpg"
+              alt="Silhouette in front of glowing code screens"
+              loading="lazy"
+            />
+            <div class="love-page">
+              <span class="love-num">05</span>
+              <h3>Late-night debugging</h3>
+              <p>One semicolon away from genius or total chaos.</p>
+            </div>
+            <div class="page-curl" aria-hidden="true"></div>
+            <span class="love-cap" aria-hidden="true">Late-night debugging</span>
+          </div>
+
+          <div class="love reveal" tabindex="0">
+            <img
+              class="love-photo"
+              src="images/love-06-building.jpg"
+              alt="Soldering a circuit board, close up"
+              loading="lazy"
+            />
+            <div class="love-page">
+              <span class="love-num">06</span>
+              <h3>Building things</h3>
+              <p>
+                From websites to random scripts if we can code it, we will.
+              </p>
+            </div>
+            <div class="page-curl" aria-hidden="true"></div>
+            <span class="love-cap" aria-hidden="true">Building things</span>
+          </div>
+        </div>
+        <div class="stack-box reveal">
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg"
+                alt="HTML icon"
+              />
+            </div>
+            <h4>HTML</h4>
+            <p>Markup</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg"
+                alt="CSS icon"
+              />
+            </div>
+            <h4>CSS</h4>
+            <p>Styling</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg"
+                alt="JavaScript icon"
+              />
+            </div>
+            <h4>JavaScript</h4>
+            <p>Logic</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg"
+                alt="Python icon"
+              />
+            </div>
+            <h4>Python</h4>
+            <p>Backend</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/arduino/arduino-original.svg"
+                alt="Arduino icon"
+              />
+            </div>
+            <h4>Arduino</h4>
+            <p>Hardware</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/netlify/netlify-original.svg"
+                alt="Netlify icon"
+              />
+            </div>
+            <h4>Netlify</h4>
+            <p>Hosting</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                class="icon-white"
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg"
+                alt="GitHub icon"
+              />
+            </div>
+            <h4>GitHub</h4>
+            <p>Version control</p>
+          </div>
+          <div class="stack-item">
+            <div class="thumb">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg"
+                alt="Linux icon"
+              />
+            </div>
+            <h4>Linux</h4>
+            <p>OS</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= THE DUO ================= -->
+      <section class="section team-section">
+        <div class="sec-head reveal">
+          <p class="kicker">The team</p>
+          <h2>Two people, zero cloud credits.</h2>
+          <p>
+            Everything you just saw runs without a single paid API — just two
+            students, free tools, and far too many late-night debugging
+            sessions. Here's who's behind the map.
+          </p>
+        </div>
+        <div class="duo">
+          <div class="member reveal">
+            <div class="member-media">
+              <img
+                class="member-color"
+                src="images/ARVELLO_PFP.jpg"
+                alt="Arvello — Vello"
+              />
+            </div>
+            <div class="body">
+              <h3>Arvello</h3>
+              <p class="role">Frontend · Maps · Design</p>
+              <p>
+                A creative IT student at Sekolah Palembang Harapan with hands on
+                experience in frontend development and visual design. Skilled in
+                HTML, CSS, JavaScript and UI design, with a proven track record
+                of turning personal and school projects into clean, working
+                websites. I am eager to bring my creativity and problem-solving
+                mindset to every project I build.
+              </p>
+            </div>
+          </div>
+          <div class="member reveal">
+            <div class="member-media hiyuki">
+              <img class="member-color" src="images/MAXI_PFP.png" alt="Maxi" />
+            </div>
+            <div class="body">
+              <h3>Maxi</h3>
+              <p class="role">Backend · Data · Everything else</p>
+              <p>
+                A motivated IT graduate from INTI Subang Jaya college with
+                practical workplace experience in A.I automation. Skilled in
+                backend and database, with a proven track record of managing
+                personal and school projects. I am eager to bring my enthusiasm
+                and problem solving abilities to bring my creations alive
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CONTACT US ================= -->
+      <section class="section contact-section">
+        <div class="sec-head reveal">
+          <p class="kicker">Get in touch</p>
+          <h2>Have a project idea?</h2>
+          <p>
+            We're two students who love building things. Drop us a message —
+            collaborations, questions, or just say hi.
+          </p>
+        </div>
+        <p class="contact-who">Vello</p>
+        <div class="contact-grid reveal">
+          <a class="contact-card" href="mailto:velloparker11@gmail.com">
+            <div class="contact-media">
+              <img src="images/email.png" alt="Email" />
+            </div>
+            <h3>Email</h3>
+            <p>velloparker11@gmail.com</p>
+          </a>
+          <a
+            class="contact-card"
+            href="https://github.com/parker501"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="contact-media">
+              <img src="images/github.png" alt="GitHub" />
+            </div>
+            <h3>GitHub</h3>
+            <p>parker501</p>
+          </a>
+          <a
+            class="contact-card"
+            href="https://instagram.com/arvello_parker"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="contact-media">
+              <img src="images/instagram.png" alt="Instagram" />
+            </div>
+            <h3>Instagram</h3>
+            <p>arvello_parker</p>
+          </a>
+        </div>
+
+        <p class="contact-who">Maxi</p>
+        <div class="contact-grid reveal">
+          <a class="contact-card" href="mailto:Todimax70@gmail.com">
+            <div class="contact-media">
+              <img src="images/email.png" alt="Email" />
+            </div>
+            <h3>Email</h3>
+            <p>Todimax70@gmail.com</p>
+          </a>
+          <a
+            class="contact-card"
+            href="https://github.com/todimax70"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="contact-media">
+              <img src="images/github.png" alt="GitHub" />
+            </div>
+            <h3>GitHub</h3>
+            <p>todimax70</p>
+          </a>
+          <a
+            class="contact-card"
+            href="https://instagram.com/maxibaxiqaxi"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="contact-media">
+              <img src="images/instagram.png" alt="Instagram" />
+            </div>
+            <h3>Instagram</h3>
+            <p>maxibaxiqaxi</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <div class="cta-band">
+        <div class="inner reveal">
+          <p class="kicker">That's us. This is FlowSafe.</p>
+          <h2>Now go see what two students built.</h2>
+          <p class="muted" style="margin: 14px 0 26px">
+            Two students, one map, and a simple goal: make flood information
+            something everyone can actually understand and act on.
+          </p>
+          <a class="btn solid" href="home.html">Explore FlowSafe</a>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span
+        ><b>FlowSafe</b> — Web Design &amp; Development Competition · built by
+        Arvello &amp; Maxi</span
+      >
+      <span>Aligned with UN SDG 11 &amp; 13</span>
+    </footer>
+
+    <script src="js/about_us.js?v=3"></script>
+    <script src="js/i18n.js?v=6"></script>
+    <script src="js/sfx.js?v=3"></script>
+    <script src="js/chatbot.js?v=2"></script>
+  </body>
+</html>
