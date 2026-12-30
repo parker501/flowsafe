@@ -57,10 +57,7 @@ document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 /* ---------------- language ---------------- */
 /* The compact EN / ID switch lives in js/i18n.js, shared by every page. */
 
-/* ============ book cards: tap turns the page (touch devices) ============ */
-/* on desktop the turn is pure CSS :hover — phones get a tap toggle instead */
-if (matchMedia("(hover: none)").matches) {
-  document.querySelectorAll(".personality-section .love").forEach((card) => {
-    card.addEventListener("click", () => card.classList.toggle("open"));
-  });
-}
+/* ============ personality cards: hover only ============ */
+/* The photo cards are pure CSS — the image is always visible and hovering
+   lifts the card + zooms the photo. Everything is readable on touch without
+   a tap toggle, so no JS is needed here any more. */

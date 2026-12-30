@@ -19,7 +19,7 @@
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     />
-    <link rel="stylesheet" href="css/about_us.css?v=10" />
+    <link rel="stylesheet" href="css/about_us.css?v=11" />
     <link rel="stylesheet" href="css/widgets.css?v=5" />
   </head>
   <body>
@@ -203,7 +203,7 @@
         </div>
       </div>
 
-      <!-- ================= WHAT WE LOVE DOING (book cards) ================= -->
+      <!-- ================= WHAT WE LOVE DOING (hover cards) ================= -->
       <section class="section personality-section">
         <div class="sec-head reveal">
           <p class="kicker">The personality part</p>
@@ -214,112 +214,114 @@
             up in a code editor.
           </p>
         </div>
-        <!-- BOOK CARDS · each card is a page that turns to reveal the photo -->
+        <!-- HOVER CARDS · the photo is always visible, so the section reads as
+             a photo story on phones too. Hovering lifts the card and zooms the
+             photo; the caption sits on a bottom scrim over the image. -->
         <div class="loves">
-          <div class="love reveal" tabindex="0">
+          <figure class="love reveal">
             <img
               class="love-photo"
               src="images/love-01-websites.jpg"
               alt="Late-night workspace with code on two screens"
+              width="1200"
+              height="900"
               loading="lazy"
             />
-            <div class="love-page">
-              <span class="love-num">01</span>
+            <span class="love-num">01</span>
+            <figcaption class="love-body">
               <h3>Making websites</h3>
               <p>
                 HTML, CSS, JavaScript — we build stuff that actually works and
                 looks clean.
               </p>
-            </div>
-            <div class="page-curl" aria-hidden="true"></div>
-            <span class="love-cap" aria-hidden="true">Making websites</span>
-          </div>
+            </figcaption>
+          </figure>
 
-          <div class="love reveal" tabindex="0">
+          <figure class="love reveal">
             <img
               class="love-photo"
               src="images/love-02-games.jpg"
               alt="Hand holding a game controller"
+              width="1200"
+              height="900"
               loading="lazy"
             />
-            <div class="love-page">
-              <span class="love-num">02</span>
+            <span class="love-num">02</span>
+            <figcaption class="love-body">
               <h3>Playing games</h3>
               <p>Late night matches, clutch plays, and too much screen time.</p>
-            </div>
-            <div class="page-curl" aria-hidden="true"></div>
-            <span class="love-cap" aria-hidden="true">Playing games</span>
-          </div>
+            </figcaption>
+          </figure>
 
-          <div class="love reveal" tabindex="0">
+          <figure class="love reveal">
             <img
               class="love-photo"
               src="images/love-03-code.jpg"
               alt="Terminal full of code, close up"
+              width="1000"
+              height="750"
               loading="lazy"
             />
-            <div class="love-page">
-              <span class="love-num">03</span>
+            <span class="love-num">03</span>
+            <figcaption class="love-body">
               <h3>Love to code</h3>
               <p>
                 Python, JavaScript, whatever compiles if it breaks, we fix it.
               </p>
-            </div>
-            <div class="page-curl" aria-hidden="true"></div>
-            <span class="love-cap" aria-hidden="true">Love to code</span>
-          </div>
+            </figcaption>
+          </figure>
 
-          <div class="love reveal" tabindex="0">
+          <figure class="love reveal">
             <img
               class="love-photo"
               src="images/love-04-tinkering.jpg"
               alt="Arduino board wired up on a breadboard"
+              width="996"
+              height="747"
               loading="lazy"
             />
-            <div class="love-page">
-              <span class="love-num">04</span>
+            <span class="love-num">04</span>
+            <figcaption class="love-body">
               <h3>Tinkering with tech</h3>
               <p>
                 Arduino, Raspberry Pi, Linux — if it has wires, we're into it.
               </p>
-            </div>
-            <div class="page-curl" aria-hidden="true"></div>
-            <span class="love-cap" aria-hidden="true">Tinkering with tech</span>
-          </div>
+            </figcaption>
+          </figure>
 
-          <div class="love reveal" tabindex="0">
+          <figure class="love reveal">
             <img
               class="love-photo"
               src="images/love-05-debugging.jpg"
               alt="Silhouette in front of glowing code screens"
+              width="1200"
+              height="900"
               loading="lazy"
             />
-            <div class="love-page">
-              <span class="love-num">05</span>
+            <span class="love-num">05</span>
+            <figcaption class="love-body">
               <h3>Late-night debugging</h3>
               <p>One semicolon away from genius or total chaos.</p>
-            </div>
-            <div class="page-curl" aria-hidden="true"></div>
-            <span class="love-cap" aria-hidden="true">Late-night debugging</span>
-          </div>
+            </figcaption>
+          </figure>
 
-          <div class="love reveal" tabindex="0">
+          <figure class="love reveal">
             <img
               class="love-photo"
               src="images/love-06-building.jpg"
               alt="Soldering a circuit board, close up"
+              width="960"
+              height="720"
               loading="lazy"
             />
-            <div class="love-page">
-              <span class="love-num">06</span>
+            <span class="love-num">06</span>
+            <figcaption class="love-body">
               <h3>Building things</h3>
               <p>
                 From websites to random scripts if we can code it, we will.
               </p>
-            </div>
-            <div class="page-curl" aria-hidden="true"></div>
-            <span class="love-cap" aria-hidden="true">Building things</span>
-          </div>
+            </figcaption>
+          </figure>
         </div>
         <div class="stack-box reveal">
           <div class="stack-item">
@@ -561,7 +563,7 @@
       <span>Aligned with UN SDG 11 &amp; 13</span>
     </footer>
 
-    <script src="js/about_us.js?v=3"></script>
+    <script src="js/about_us.js?v=4"></script>
     <script src="js/i18n.js?v=6"></script>
     <script src="js/sfx.js?v=4"></script>
     <script src="js/chatbot.js?v=2"></script>
