@@ -112,7 +112,9 @@ a {
 .nav {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  /* above Leaflet's map controls (z-index 1000) so the open mobile menu
+     never lets the map's +/- zoom buttons or attribution show through */
+  z-index: 1500;
   background: rgba(10, 10, 11, 0.82);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
@@ -240,7 +242,10 @@ a {
 .lang-drop-menu {
   position: absolute;
   top: 100%;
-  right: 0;
+  /* centred on screen under the navbar, not pinned to a screen edge */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   min-width: 110px;
   padding: 8px 0;
   border: 1px solid var(--line);
@@ -259,7 +264,7 @@ a {
 }
 .lang-drop-menu .lang-drop-opt {
   width: 100%;
-  text-align: left;
+  text-align: center;
   padding: 9px 16px;
   border: 0;
   background: transparent;
@@ -600,6 +605,12 @@ main {
   color: var(--faint);
   margin-top: 12px;
 }
+.kit-none {
+  display: none;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 8px;
+}
 
 /* the "NEVER" warning strip */
 .warn {
@@ -745,38 +756,188 @@ footer b {
   font-style: italic;
 }
 
-/* Card items with lift-on-hover */
+/* ---------- tip cards: chart-palette colour variation + animated gauge column ----------
+   Every tip card takes one of the four flood-map chart tones (sky blue = water
+   and river, violet = rainfall, silver = thresholds, white = status), the same
+   hues as the "How to read this chart" legend rows. The left edge of each card
+   is a live gauge column: a faint tinted track with a liquid fill that slowly
+   rises and recedes, staggered per card, so the grid shows quiet motion and
+   colour instead of flat text boxes. */
 .item {
+  --tint: 232, 232, 236;
+  --ink: 244, 244, 245;
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border: 1px solid rgba(var(--tint), 0.22);
+  background-color: var(--panel);
+  background-image:
+    radial-gradient(
+      120% 130% at 0% 0%,
+      rgba(var(--tint), 0.16),
+      transparent 56%
+    ),
+    repeating-radial-gradient(
+      circle at 100% 118%,
+      rgba(var(--tint), 0.07) 0 1px,
+      transparent 1px 15px
+    );
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
 }
+.item[data-tone="blue"] {
+  --tint: 56, 189, 248;
+  --ink: 125, 211, 252;
+}
+.item[data-tone="violet"] {
+  --tint: 167, 139, 250;
+  --ink: 196, 181, 253;
+}
+.item[data-tone="silver"] {
+  --tint: 212, 212, 218;
+  --ink: 226, 226, 232;
+}
+.item[data-tone="white"] {
+  --tint: 240, 240, 244;
+  --ink: 244, 244, 245;
+}
+
+/* the gauge column: a faint tinted track (always visible) … */
 .item::before {
   content: "";
   position: absolute;
-  top: 0;
   left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tint), 0.16),
+    rgba(var(--tint), 0.45) 50%,
+    rgba(var(--tint), 0.16)
+  );
+  opacity: 0.7;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+/* … and a liquid fill that rises and recedes like a river gauge */
+.item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
   width: 4px;
   height: 100%;
-  background: #fff;
-  opacity: 0;
-  transition: opacity 0.2s;
+  border-radius: 0 4px 0 0;
+  background: linear-gradient(
+    0deg,
+    rgba(var(--tint), 0.55),
+    rgb(var(--tint)) 55%,
+    rgb(var(--ink)) 88%,
+    #fff 100%
+  );
+  box-shadow: 0 0 14px rgba(var(--tint), 0.6);
+  transform-origin: 50% 100%;
+  animation: sgGauge 5.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sgGauge {
+  0%,
+  100% {
+    transform: scaleY(0.2);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleY(0.92);
+    opacity: 1;
+  }
+}
+/* stagger the gauges so neighbouring cards never rise in lockstep */
+.cards > .item:nth-child(2n)::after {
+  animation-delay: -1.4s;
+}
+.cards > .item:nth-child(3n)::after {
+  animation-delay: -2.9s;
+}
+.cards > .item:nth-child(4n)::after {
+  animation-delay: -4.1s;
+}
+.cards > .item:nth-child(5n)::after {
+  animation-delay: -0.7s;
+}
+/* don't animate sections that haven't scrolled into view yet */
+.reveal:not(.in) .item::after {
+  animation-play-state: paused;
+}
+
+.item:hover {
+  border-color: rgba(var(--tint), 0.55);
+  background-color: #17171b;
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.5),
+    0 0 26px rgba(var(--tint), 0.12);
 }
 .item:hover::before {
   opacity: 1;
 }
-.item:hover {
-  border-color: #4a4a52;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+
+/* icons sit in tinted chips (same shape as the flood-map legend icons) */
+.item .t {
+  gap: 12px;
+  margin-bottom: 10px;
 }
 .item .t svg {
-  color: var(--muted);
-  transition: color 0.2s;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(var(--tint), 0.38);
+  color: rgb(var(--ink));
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tint), 0.24),
+    rgba(var(--tint), 0.07)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
 }
 .item:hover .t svg {
   color: #fff;
+  border-color: rgba(var(--tint), 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 18px rgba(var(--tint), 0.3);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.res .item .go {
+  color: rgb(var(--ink));
+  transition: color 0.2s ease;
+}
+.res .item:hover .go {
+  color: #fff;
+}
+
+/* reduced motion: keep the static gauge level, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  .item::after {
+    animation: none;
+    transform: scaleY(0.55);
+    opacity: 0.85;
+  }
+  .item,
+  .item .t svg,
+  .item::before {
+    transition: none;
+  }
 }
 
 /* Warning strip — white background, dark text (stands out as important) */
@@ -795,25 +956,51 @@ footer b {
   font-weight: 500;
 }
 
-/* Depth facts — monochrome */
+/* Depth facts — tinted water-level slivers in the chart palette */
 .fact {
-  background: var(--panel-2);
-  border: 1px dashed var(--line);
+  --tint: 232, 232, 236;
+  --ink: 244, 244, 245;
   position: relative;
   overflow: hidden;
+  background-color: var(--panel-2);
+  background-image: radial-gradient(
+    130% 140% at 50% 0%,
+    rgba(var(--tint), 0.14),
+    transparent 62%
+  );
+  border: 1px dashed rgba(var(--tint), 0.36);
+}
+.fact:nth-child(1) {
+  --tint: 56, 189, 248;
+  --ink: 125, 211, 252;
+}
+.fact:nth-child(2) {
+  --tint: 167, 139, 250;
+  --ink: 196, 181, 253;
+}
+.fact:nth-child(3) {
+  --tint: 212, 212, 218;
+  --ink: 226, 226, 232;
 }
 .fact::before {
   content: "";
   position: absolute;
   top: 0;
+  left: 0;
   right: 0;
-  width: 50px;
-  height: 50px;
-  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.06), transparent 70%);
-  opacity: 0.5;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--tint)) 35%,
+    rgb(var(--ink)) 50%,
+    rgb(var(--tint)) 65%,
+    transparent
+  );
+  opacity: 0.65;
 }
 .fact b {
-  color: #fff;
+  color: rgb(var(--ink));
 }
 .fact span {
   color: var(--muted);
@@ -872,14 +1059,24 @@ footer b {
   font-size: 14px;
 }
 
-/* Progress bar — monochrome */
+/* Checklist card + progress bar — same sky-blue-to-violet wash as the
+   flood-map "how to read this chart" card, and a gradient fill in the bar */
+.kit {
+  background-color: var(--panel-2);
+  background-image: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.055),
+    rgba(167, 139, 250, 0.035) 60%,
+    transparent
+  );
+}
 .kit-bar {
   background: #242429;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .kit-bar i {
-  background: #fff;
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  box-shadow: 0 0 12px rgba(139, 143, 250, 0.45);
 }
 
 /* Done message */
@@ -888,26 +1085,16 @@ footer b {
   font-weight: 600;
 }
 
-/* Resources — monochrome link cards */
+/* Resources — tinted link cards (tone, gauge column and icon chip come from
+   the shared .item rules; only layout and link arrow are specialised here) */
 .res .item {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  background: var(--panel);
   border-radius: 12px;
   padding: 18px 20px;
-  transition: 0.2s;
 }
 .res .item:hover {
-  border-color: #555;
-  background: #16161a;
-  transform: translateY(-2px);
-}
-.res .item .t svg {
-  color: #fff;
-}
-.res .item:hover .t svg {
-  color: #fff;
+  background-color: #17171b;
 }
 .res .item h3 {
   color: #fff;
@@ -940,52 +1127,6 @@ footer b {
 }
 .callout b {
   color: #fff;
-}
-
-/* Print improvements — monochrome */
-@media print {
-  .nav,
-  .hero,
-  footer,
-  .jump,
-  .btn,
-  .reveal {
-    display: none !important;
-  }
-  body {
-    background: #fff;
-    color: #000;
-  }
-  main {
-    max-width: none;
-    padding: 0;
-  }
-  .item,
-  .kit,
-  .warn {
-    border-color: #bbb;
-    background: #fff;
-    color: #000;
-  }
-  .item p,
-  .kit-done {
-    color: #333;
-  }
-  .warn {
-    background: #f2f2f2;
-    color: #000;
-    border-color: #000;
-  }
-  .warn p {
-    color: #000;
-  }
-  .fact b {
-    color: #000;
-  }
-}
-.kit-grid input:checked ~ *,
-.kit-grid label.has-check svg {
-  color: #000;
 }
 
 /* ================= RESPONSIVE — SAFETY GUIDE ================= */
@@ -1149,5 +1290,173 @@ html {
   /* the burger menu already lists Report a Hazard */
   .btn.solid.nav-cta {
     display: none;
+  }
+}
+
+/* ================= PRINT — MONOCHROME =================
+   Kept at the very end so print wins over the responsive rules above
+   (a printed Letter page is ~612px wide and matches max-width: 768px).
+   The sections use .reveal for scroll animations; hide nothing — force them
+   visible and give every emergency-kit item a crisp black tick box on paper. */
+@media print {
+  .nav,
+  .hero,
+  footer,
+  .jump,
+  .btn {
+    display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  body,
+  body * {
+    color: #000 !important;
+  }
+  body {
+    background: #fff;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+  }
+  .item,
+  .kit,
+  .warn {
+    border-color: #bbb;
+    background: #fff;
+    color: #000;
+  }
+  /* no tint washes, gauge columns or icon-chip backgrounds on paper */
+  .item,
+  .fact,
+  .kit {
+    background-image: none !important;
+  }
+  .item::before,
+  .item::after,
+  .fact::before {
+    display: none !important;
+  }
+  .item .t svg {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  .kit-bar i {
+    background: #000 !important;
+    box-shadow: none !important;
+  }
+  .item p,
+  .kit-done {
+    color: #333;
+  }
+  .warn {
+    background: #f2f2f2;
+    color: #000;
+    border-color: #000;
+  }
+  .warn p {
+    color: #000;
+  }
+  .fact b {
+    color: #000;
+  }
+
+  /* Printable checklist: a real tick box beside every item */
+  .kit-bar {
+    display: none !important;
+  }
+  .kit-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px 24px !important;
+  }
+  .kit-grid label,
+  .kit-grid label.has-check,
+  .kit-grid input:checked + span {
+    background: #fff !important;
+    color: #000 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    padding: 5px 0 !important;
+    break-inside: avoid;
+  }
+  .kit-grid label::before,
+  .kit-grid label.has-check::after {
+    display: none !important;
+  }
+  .kit-grid input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-block !important;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    flex: none;
+    border: 1.5px solid #000;
+    border-radius: 2px;
+    background: #fff;
+  }
+  .kit-grid input:checked {
+    background-color: #000;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-size: 12px 12px;
+    background-repeat: no-repeat;
+  }
+
+  /* "Print checklist" prints ONLY the items you ticked — normal weight,
+     never bold — on one clean sheet. Ctrl+P still prints the full guide. */
+  body.print-kit-only .guide {
+    display: none !important;
+  }
+  body.print-kit-only #before.reveal {
+    display: block !important;
+    opacity: 1 !important;
+  }
+  body.print-kit-only #before .guide-head,
+  body.print-kit-only #before .cards > :not(.kit) {
+    display: none !important;
+  }
+  body.print-kit-only #before .cards {
+    display: block !important;
+  }
+  body.print-kit-only .kit {
+    display: block !important;
+    border: 1.5px solid #000;
+    border-radius: 0;
+    padding: 18px 22px;
+    break-inside: avoid;
+  }
+  body.print-kit-only .kit-done {
+    display: none !important;
+  }
+  body.print-kit-only .kit-grid label:not(.has-check) {
+    display: none !important;
+  }
+  body.print-kit-only .kit-grid label.has-check,
+  body.print-kit-only .kit-grid label.has-check span,
+  body.print-kit-only .kit-grid input:checked + span {
+    font-weight: 400 !important;
+  }
+  body.print-kit-only .kit-none {
+    display: none;
+  }
+  body.print-kit-only.no-kit-selected .kit-none {
+    display: block !important;
+    color: #000 !important;
+    font-size: 14px;
+    margin-top: 8px;
   }
 }

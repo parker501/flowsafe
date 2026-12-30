@@ -92,7 +92,9 @@ a {
 .nav {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  /* above Leaflet's map controls (z-index 1000) so the open mobile menu
+     never lets the map's +/- zoom buttons or attribution show through */
+  z-index: 1500;
   background: rgba(10, 10, 11, 0.82);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
@@ -220,7 +222,10 @@ a {
 .lang-drop-menu {
   position: absolute;
   top: 100%;
-  right: 0;
+  /* centred on screen under the navbar, not pinned to a screen edge */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   min-width: 110px;
   padding: 8px 0;
   border: 1px solid var(--line);
@@ -239,7 +244,7 @@ a {
 }
 .lang-drop-menu .lang-drop-opt {
   width: 100%;
-  text-align: left;
+  text-align: center;
   padding: 9px 16px;
   border: 0;
   background: transparent;
@@ -386,7 +391,7 @@ a {
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 96px 24px 0;
+  padding: 96px 24px 64px;
   background: radial-gradient(
     1000px 480px at 50% -8%,
     #1c1c20 0%,
@@ -468,7 +473,6 @@ h1 em {
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
-  transform: translateY(64px);
 }
 .map-head {
   display: flex;
@@ -526,6 +530,23 @@ h1 em {
   text-transform: uppercase;
   color: var(--faint);
   margin-bottom: 2px;
+}
+.feed-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* pager dots only appear in phone mode, next to the heading */
+.feed-nav {
+  display: none;
+  align-items: center;
+}
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 .feed-item {
   background: var(--panel-2);
@@ -921,7 +942,7 @@ html {
 /* ---- phone ---- */
 @media (max-width: 640px) {
   .hero {
-    padding: 64px 16px 0;
+    padding: 64px 16px 48px;
   }
   h1 {
     font-size: clamp(2rem, 9vw, 2.8rem);
@@ -967,6 +988,155 @@ html {
   }
   .legend b {
     grid-column: 1 / -1;
+  }
+
+  /* ----- phone-mode live map card: tidy reports strip, calmer map,
+     legend docked below the map so nothing covers the attribution ----- */
+  .map-card {
+    margin-top: 40px;
+    border-radius: 16px;
+  }
+  .map-head {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .map-head .title {
+    font-size: 13px;
+  }
+  /* reports become a one-card carousel instead of a tall vertical stack
+     with hidden inner scrolling: each report fills the strip so nothing is
+     clipped at the card edge, and swiping left/right snaps to the next one */
+  .feed-side {
+    max-height: none;
+    overflow: visible;
+    min-width: 0;
+    padding: 12px 14px 13px;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .feed-side h4 {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+  /* pager dots sit on the heading row as quiet tap targets */
+  .feed-side .feed-nav {
+    display: flex;
+    margin: -5px -5px -5px 0;
+  }
+  .feed-dot {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .feed-dot::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #4a4a53;
+    transition:
+      width 0.22s ease,
+      background 0.22s ease;
+  }
+  .feed-dot.on::after {
+    width: 15px;
+    background: #fff;
+  }
+  .feed-side .feed-list {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .feed-side .feed-list::-webkit-scrollbar {
+    display: none;
+  }
+  .feed-side .feed-list.dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+  .feed-side .feed-list:focus-visible {
+    outline: 2px solid #52525b;
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+  .feed-side .feed-item {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 9px 11px;
+    border-radius: 10px;
+  }
+  .feed-side .feed-item .t {
+    font-size: 12.5px;
+    gap: 7px;
+  }
+  /* let the place + time wrap to two lines at most, so long street names
+     aren't chopped mid-word on narrow phones */
+  .feed-side .feed-item .l {
+    font-size: 11px;
+    line-height: 1.45;
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* shorter map on phones — roomy enough for the archipelago, small enough
+     to keep the whole live card inside one screen */
+  #map {
+    height: 340px;
+    min-height: 340px;
+  }
+  .map-body {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* map legend leaves the map surface and becomes a clean two-column
+     key strip under the map; scoped to .map-card so the report form's
+     severity legend keeps its own layout */
+  .map-card .legend {
+    position: static;
+    inset: auto;
+    max-width: none;
+    width: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 7px;
+    padding: 11px 14px 12px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--panel);
+    backdrop-filter: none;
+    font-size: 11.5px;
+  }
+  .map-card .legend b {
+    grid-column: 1 / -1;
+    margin-bottom: 1px;
+  }
+  .map-card .legend span {
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .leaflet-control-attribution {
+    font-size: 9.5px;
   }
 
   /* navbar: tighter so brand + pills + burger fit narrow screens */

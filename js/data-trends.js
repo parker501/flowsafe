@@ -3072,9 +3072,53 @@ const I18N = {
     highNow: "Highest now",
     riser: "24h riser",
     onAlert: "On alert+",
+    tlPeak: "Peak",
+    tlPeakRain: "Peak rain",
+    tlLevel: "River level",
+    tlRain: "Rainfall",
+    tlStatus: "Status",
+    respH: "Rain → river response",
+    respRain: "rain",
+    respRiver: "river",
+    respPairNote: "{rf} ({rain}) → {wl} ({river}) · {d} km",
+    respRain24: "24 h rainfall",
+    respPeak: "Peak intensity",
+    respMove: "Level since rain peak",
+    respLag: "Lag to highest level",
+    respAfterPeak: "after rain peak",
+    respNoPeak: "No rain peak in 24 h",
+    respNoRain: "No rain recorded — lag not computed",
+    respNoMove: "No rain peak to compare against",
+    respLagSame: "highest level coincides with rain peak",
+    respNoPair: "No paired station available for this selection.",
+    respSrc:
+      "Descriptive comparison of the last 24 h using the nearest opposite-type station; not a forecast or official warning.",
+    dataH: "Data table",
+    dataNote: "{nm} · last {n} h · {c} rows · newest first",
+    csvBtn: "Download CSV",
+    colTime: "Time (WIB)",
+    colStatus: "Status",
+    methodH: "Methodology & limits",
+    meth1K: "Data",
+    meth1:
+      "Synthetic demo readings for 25 Indonesian stations (16 river-level, 9 rain gauges), hourly over the last 72 h; times are WIB (UTC+7).",
+    meth2K: "Status levels",
+    meth2:
+      "River-level status follows each station's official Alert, Warning and Danger thresholds. Rain gauges have no status thresholds.",
+    meth3K: "Rainfall",
+    meth3:
+      "Bars show hourly rainfall intensity in mm/h. River-level stations in this demo do not report rain, so the response panel pairs them with the nearest rain gauge.",
+    meth4K: "Community reports",
+    meth4:
+      "Charts merge the demo seed with non-rejected reports saved in this browser. Rejected reports are hidden; the activity sparkline only covers the last 72 h.",
+    meth5K: "Limits",
+    meth5:
+      "Charts are descriptive, not forecasts or official warnings. Lag is a simple same-window comparison, not a hydraulic model; follow BMKG and local authority guidance.",
     ty: {
       flooded_road: "Flooded road",
       blocked_drain: "Blocked drain",
+      property_flooding: "Property flooding",
+      heavy_rain: "Heavy rainfall",
       dangerous_area: "Dangerous area",
       other: "Other",
     },
@@ -3119,9 +3163,53 @@ const I18N = {
     highNow: "Tertinggi saat ini",
     riser: "Naik 24 jam",
     onAlert: "Waspada ke atas",
+    tlPeak: "Puncak",
+    tlPeakRain: "Puncak hujan",
+    tlLevel: "Muka air",
+    tlRain: "Curah hujan",
+    tlStatus: "Status",
+    respH: "Respons hujan → sungai",
+    respRain: "hujan",
+    respRiver: "muka air",
+    respPairNote: "{rf} ({rain}) → {wl} ({river}) · {d} km",
+    respRain24: "Hujan 24 jam",
+    respPeak: "Intensitas puncak",
+    respMove: "Muka air sejak puncak hujan",
+    respLag: "Jeda ke muka air tertinggi",
+    respAfterPeak: "setelah puncak hujan",
+    respNoPeak: "Tidak ada puncak hujan dalam 24 jam",
+    respNoRain: "Tidak ada hujan tercatat — jeda tidak dihitung",
+    respNoMove: "Tidak ada puncak hujan untuk dibandingkan",
+    respLagSame: "muka air tertinggi bertepatan dengan puncak hujan",
+    respNoPair: "Tidak ada stasiun pasangan untuk pilihan ini.",
+    respSrc:
+      "Perbandingan deskriptif 24 jam terakhir memakai stasiun terdekat dari jenis sebaliknya; bukan prakiraan atau peringatan resmi.",
+    dataH: "Tabel data",
+    dataNote: "{nm} · {n} jam terakhir · {c} baris · terbaru dulu",
+    csvBtn: "Unduh CSV",
+    colTime: "Waktu (WIB)",
+    colStatus: "Status",
+    methodH: "Metodologi & batasan",
+    meth1K: "Data",
+    meth1:
+      "Data demo sintetis untuk 25 stasiun Indonesia (16 muka air, 9 pos hujan), per jam selama 72 jam terakhir; waktu dalam WIB (UTC+7).",
+    meth2K: "Tingkat status",
+    meth2:
+      "Status muka air mengikuti ambang resmi Waspada, Siaga, dan Awas tiap stasiun. Pos hujan tidak memiliki ambang status.",
+    meth3K: "Curah hujan",
+    meth3:
+      "Batang menunjukkan intensitas hujan per jam dalam mm/j. Stasiun muka air pada demo ini tidak melaporkan hujan, sehingga panel respons memasangkannya dengan pos hujan terdekat.",
+    meth4K: "Laporan komunitas",
+    meth4:
+      "Grafik menggabungkan data demo dengan laporan yang tersimpan di peramban ini dan tidak ditolak. Laporan ditolak disembunyikan; grafik aktivitas hanya mencakup 72 jam terakhir.",
+    meth5K: "Batasan",
+    meth5:
+      "Grafik bersifat deskriptif, bukan prakiraan atau peringatan resmi. Jeda adalah perbandingan sederhana dalam jendela waktu yang sama, bukan model hidraulik; ikuti arahan BMKG dan otoritas setempat.",
     ty: {
       flooded_road: "Jalan tergenang",
       blocked_drain: "Saluran tersumbat",
+      property_flooding: "Rumah/properti terendam",
+      heavy_rain: "Hujan lebat",
       dangerous_area: "Area berbahaya",
       other: "Lainnya",
     },
@@ -3208,6 +3296,83 @@ const stn = (id) => DATA.stations.find((s) => s.id === id);
 const N = 72;
 const START = new Date(DATA.start);
 let selected = "WL-JV-06";
+
+function haversineKm(a, b, c, d) {
+  const r = Math.PI / 180,
+    x =
+      Math.sin(((c - a) * r) / 2) ** 2 +
+      Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+/* Reports submitted on report.html live in localStorage — merge them into
+   the demo dataset so what residents report actually shows up here too.
+   Rejected submissions stay hidden, matching home.html and floodmap.html. */
+const REPORTS_KEY = "flowsafe_reports_id_v1";
+const REPORT_TY = {
+  "Flooded road": "flooded_road",
+  "Blocked drain": "blocked_drain",
+  "Property flooding": "property_flooding",
+  "Heavy rainfall": "heavy_rain",
+  Other: "other",
+  flooded_road: "flooded_road",
+  blocked_drain: "blocked_drain",
+  dangerous_area: "dangerous_area",
+  property_flooding: "property_flooding",
+  heavy_rain: "heavy_rain",
+  other: "other",
+};
+function localReports() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter(
+        (r) =>
+          r &&
+          r.status !== "rejected" &&
+          Number.isFinite(r.lat) &&
+          Number.isFinite(r.lng),
+      )
+      .map((r) => {
+        const nearest = DATA.stations.reduce(
+          (best, s) => {
+            const d = haversineKm(r.lat, r.lng, s.lat, s.lon);
+            return d < best.d ? { s, d } : best;
+          },
+          { s: null, d: Infinity },
+        ).s;
+        return {
+          ty: REPORT_TY[r.type] || "other",
+          se: r.severity === "moderate" ? "medium" : r.severity,
+          vs: r.status === "verified" ? "verified" : "pending",
+          at: r.created_at,
+          nm: r.location || "Community report",
+          ds: r.description || "",
+          lat: r.lat,
+          lon: r.lng,
+          pv: nearest ? nearest.prov || nearest.district || "" : "",
+          dt: nearest ? nearest.district || nearest.prov || "" : "",
+          local: true,
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+let ALL_REPORTS = DATA.reports.concat(localReports());
+
+/* nearest same-region station from the opposite sensor type (fallback: any) */
+function nearestStation(from, pool) {
+  const same = pool.filter((x) => x.rg === from.rg);
+  const cands = same.length ? same : pool;
+  let best = null;
+  cands.forEach((x) => {
+    const d = haversineKm(from.lat, from.lon, x.lat, x.lon);
+    if (!best || d < best.d) best = { s: x, d };
+  });
+  return best;
+}
 
 function agoH(iso) {
   return (Date.now() - new Date(iso).getTime()) / 36e5;
@@ -3344,6 +3509,8 @@ function chartW(id, min = 300, max = 560) {
 }
 
 function renderTimeline() {
+  const oldTip = $("tlTip");
+  if (oldTip) oldTip.style.display = "none";
   const s = stn(selected),
     S = DATA.series[selected];
   const n = +$("win").value;
@@ -3361,6 +3528,8 @@ function renderTimeline() {
   const pw = W - L - R,
     ph = H - TP - B;
   const X = (i) => L + (i / (n - 1)) * pw;
+  const timeAt = (i) =>
+    wib(new Date(START.getTime() - (off + n - 1 - i) * 36e5));
 
   let yMax,
     yMin = 0;
@@ -3385,21 +3554,20 @@ function renderTimeline() {
      labels so the x-axis stays legible instead of colliding */
   const narrowAxis = W < 470;
   [0, Math.floor(n / 3), Math.floor((2 * n) / 3), n - 1].forEach((i) => {
-    const t = wib(new Date(START.getTime() - (off + n - 1 - i) * 36e5));
+    const t = timeAt(i);
     out += `<text x="${X(i)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}" font-size="10.5" fill="#9d9da4">${narrowAxis ? fmtDay(t) : fmtDT(t)}</text>`;
   });
 
-  /* rainfall bars */
-  const rMax = Math.max(
-    20,
-    Math.ceil(Math.max(...rain.map((v) => v || 0)) / 20) * 20,
-  );
+  /* rainfall bars — highlight the peak in the selected window */
+  const rainPeakVal = Math.max(0, ...rain.map((v) => v || 0));
+  const rainPeakI = rainPeakVal > 0 ? rain.indexOf(rainPeakVal) : -1;
+  const rMax = Math.max(20, Math.ceil(rainPeakVal / 20) * 20);
   const YR = (v) => TP + (1 - v / rMax) * ph;
   for (let i = 0; i < n; i++) {
     const rv = rain[i] || 0;
     if (rv <= 0) continue;
     const bw = (pw / (n - 1)) * 0.62;
-    out += `<rect x="${X(i) - bw / 2}" y="${YR(rv)}" width="${bw}" height="${TP + ph - YR(rv)}" fill="${C_RAIN}" opacity=".55"/>`;
+    out += `<rect x="${X(i) - bw / 2}" y="${YR(rv)}" width="${bw}" height="${TP + ph - YR(rv)}" fill="${C_RAIN}" opacity="${i === rainPeakI ? ".95" : ".55"}"/>`;
   }
   if (!isWL) {
     [0, rMax / 2, rMax].forEach((v) => {
@@ -3408,14 +3576,15 @@ function renderTimeline() {
     out += `<text x="${W - R + 6}" y="${TP + 2}" font-size="10" fill="#9d9da4">mm/h</text>`;
   }
 
+  let peakWL = -1;
   if (isWL) {
     /* threshold dashed lines, labelled in the active language */
-    [
+    const thrDefs = [
       ["alert", s.thr.alert, T("s1").toUpperCase(), "#8b8b94"],
       ["warning", s.thr.warning, T("s2").toUpperCase(), "#d4d4da"],
       ["danger", s.thr.danger, T("s3").toUpperCase(), "#ffffff"],
-    ].forEach((p) => {
-      if (p[1] == null) return;
+    ].filter((p) => p[1] != null);
+    thrDefs.forEach((p) => {
       const ty = Y(p[1]);
       out += `<line x1="${L}" y1="${ty}" x2="${W - R}" y2="${ty}" stroke="${p[3]}" stroke-width="1" stroke-dasharray="4 5" opacity=".55"/>`;
       out += `<text x="${W - R + 6}" y="${ty + 3.5}" font-size="9" letter-spacing="1" fill="${p[3]}" opacity=".85">${p[2]}</text>`;
@@ -3425,6 +3594,26 @@ function renderTimeline() {
       path += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(lvl[i]).toFixed(1);
     out += `<path d="${path}L${X(n - 1).toFixed(1)} ${Y(yMin).toFixed(1)}L${X(0).toFixed(1)} ${Y(yMin).toFixed(1)}Z" fill="${C_RIVER}" opacity=".12"/>`;
     out += `<path d="${path}" fill="none" stroke="${C_RIVER}" stroke-width="2.2" stroke-linejoin="round"/>`;
+
+    /* threshold crossings: filled = crossed upward, hollow = fell back */
+    thrDefs.forEach((p) => {
+      for (let i = 1; i < n; i++) {
+        const a = lvl[i - 1],
+          b = lvl[i],
+          th = p[1];
+        if (!((a < th && b >= th) || (a >= th && b < th))) continue;
+        const f = (th - a) / (b - a);
+        const cx = L + ((i - 1 + f) / (n - 1)) * pw;
+        const up = b >= th;
+        out += `<circle cx="${cx.toFixed(1)}" cy="${Y(th).toFixed(1)}" r="3.4" fill="${up ? p[3] : "#0a0a0b"}" stroke="${p[3]}" stroke-width="1.8"/>`;
+      }
+    });
+
+    /* highest river level in the selected window */
+    peakWL = 0;
+    for (let i = 1; i < n; i++) if (lvl[i] > lvl[peakWL]) peakWL = i;
+    out += `<circle cx="${X(peakWL).toFixed(1)}" cy="${Y(lvl[peakWL]).toFixed(1)}" r="7" fill="none" stroke="${C_RIVER}" stroke-width="1.6" opacity=".95"/>`;
+
     const last = lvl[n - 1];
     out += `<circle cx="${X(n - 1)}" cy="${Y(last)}" r="4" fill="${RIB[S.stc[N - 1]]}" stroke="#0a0a0b" stroke-width="1.5"/>`;
   }
@@ -3435,30 +3624,120 @@ function renderTimeline() {
     out += `<rect x="${X(i) - bw / 2}" y="${ribY}" width="${bw}" height="4" fill="${RIB[stc[i]]}" opacity=".8"/>`;
   }
   out += `<text x="${L}" y="${TP - 5}" font-size="10.5" fill="#9d9da4">${isWL ? T("riverLvl") : T("rainMmh")} — ${s.nm}</text>`;
+
+  /* peak annotations — small pill labels stay inside the plot area */
+  const tag = (cx, cy, text, accent) => {
+    const tw = Math.max(54, Math.ceil(text.length * 5.6 + 14));
+    let tx = cx - tw / 2;
+    tx = Math.max(L, Math.min(W - R - tw, tx));
+    const above = cy - 24 >= TP;
+    const ty = above ? cy - 25 : cy + 11;
+    return (
+      `<rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tw}" height="16" rx="5" fill="#0e0e11" stroke="${accent}" stroke-opacity=".55"/>` +
+      `<text x="${(tx + tw / 2).toFixed(1)}" y="${(ty + 11.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#e8e8ec">${esc(text)}</text>`
+    );
+  };
+  if (rainPeakI >= 0) {
+    const px = X(rainPeakI),
+      py = YR(rainPeakVal);
+    out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.8" fill="none" stroke="${C_RAIN}" stroke-width="1.5"/>`;
+    out += tag(px, py, `${T("tlPeakRain")} ${rainPeakVal.toFixed(1)} mm/h`, C_RAIN);
+  }
+  if (peakWL >= 0) {
+    out += tag(
+      X(peakWL),
+      Y(lvl[peakWL]),
+      `${T("tlPeak")} ${lvl[peakWL].toFixed(2)} m`,
+      C_RIVER,
+    );
+  }
+
+  /* hover target sits on top; guide line follows the nearest hourly sample */
+  out += `<rect id="tl-hover" x="${L}" y="${TP}" width="${pw}" height="${ph}" fill="transparent" pointer-events="all"/>`;
+  out += `<line id="tl-guide" x1="0" y1="${TP}" x2="0" y2="${TP + ph}" stroke="#8b8b94" stroke-width="1" stroke-dasharray="3 3" visibility="hidden" pointer-events="none"/>`;
   out += "</svg>";
-  $("timeline").innerHTML = out;
+  const box = $("timeline");
+  box.innerHTML = out;
+
+  const svg = box.querySelector("svg");
+  const hover = svg.querySelector("#tl-hover");
+  const guide = svg.querySelector("#tl-guide");
+  const tip = $("tlTip");
+  const panel = tip.parentElement;
+  const showTip = (ev) => {
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    const mx = (ev.clientX - r.left) * (W / r.width);
+    let i = Math.round(((mx - L) / pw) * (n - 1));
+    i = Math.max(0, Math.min(n - 1, i));
+    const gx = X(i);
+    guide.setAttribute("x1", gx.toFixed(1));
+    guide.setAttribute("x2", gx.toFixed(1));
+    guide.setAttribute("visibility", "visible");
+    const t = timeAt(i);
+    const lv = lvl[i],
+      rv = rain[i];
+    const st = Number.isInteger(stc[i]) ? stc[i] : 0;
+    let rows = `<div class="t">${fmtDT(t)} WIB</div>`;
+    if (isWL && Number.isFinite(lv))
+      rows += `<div class="r"><i><span class="sw" style="background:${C_RIVER}"></span>${T("tlLevel")}</i><span>${lv.toFixed(2)} m</span></div>`;
+    const rainTxt =
+      Number.isFinite(rv) && (rv > 0 || !isWL)
+        ? `${(rv || 0).toFixed(1)} mm/h`
+        : "—";
+    rows += `<div class="r"><i><span class="sw" style="background:${C_RAIN}"></span>${T("tlRain")}</i><span>${rainTxt}</span></div>`;
+    rows += `<div class="r"><i><span class="sw" style="background:${RIB[st] || RIB[0]}"></span>${T("tlStatus")}</i><span>${SNAME()[st] || SNAME()[0]}</span></div>`;
+    tip.innerHTML = rows;
+    tip.style.display = "block";
+    const pr = panel.getBoundingClientRect();
+    const tw = tip.offsetWidth || 170,
+      th = tip.offsetHeight || 90;
+    let px = ev.clientX - pr.left + 14;
+    if (px + tw + 6 > pr.width) px = ev.clientX - pr.left - tw - 14;
+    px = Math.max(6, Math.min(pr.width - tw - 6, px));
+    let py = ev.clientY - pr.top + 12;
+    if (py + th + 6 > pr.height) py = ev.clientY - pr.top - th - 12;
+    py = Math.max(6, Math.min(pr.height - th - 6, py));
+    tip.style.left = px + "px";
+    tip.style.top = py + "px";
+  };
+  const hideTip = () => {
+    guide.setAttribute("visibility", "hidden");
+    tip.style.display = "none";
+  };
+  hover.addEventListener("pointermove", showTip);
+  hover.addEventListener("pointerdown", showTip);
+  hover.addEventListener("pointerleave", hideTip);
+  hover.addEventListener("pointercancel", hideTip);
 }
 
 /* ---------------- panel 2: community report chart ---------------- */
 function renderReports() {
-  const types = ["flooded_road", "blocked_drain", "dangerous_area", "other"];
+  const types = [
+    "flooded_road",
+    "blocked_drain",
+    "property_flooding",
+    "heavy_rain",
+    "dangerous_area",
+    "other",
+  ];
   const counts = {};
   types.forEach((t) => {
     counts[t] = { verified: 0, pending: 0, rejected: 0, total: 0 };
-    DATA.reports.forEach((r) => {
+    ALL_REPORTS.forEach((r) => {
       if (r.ty === t) {
-        counts[t][r.vs]++;
+        if (r.vs in counts[t]) counts[t][r.vs]++;
         counts[t].total++;
       }
     });
   });
-  const maxT = Math.max(...types.map((t) => counts[t].total));
+  const maxT = Math.max(1, ...types.map((t) => counts[t].total));
   const W = chartW("reports"),
-    H = 200,
-    labelW = 118,
-    rightW = 58,
+    rowH = 38,
     top = 10,
-    rowH = 44;
+    H = top + types.length * rowH + 4,
+    labelW = LANG === "id" ? 156 : 124,
+    rightW = 58;
   const bw = W - labelW - rightW;
   const VC = { verified: "#ffffff", pending: "#8b8b94", rejected: "#3f3f47" };
   let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reports by type and verification">`;
@@ -3480,15 +3759,15 @@ function renderReports() {
   });
   out += "</svg>";
   $("reports").innerHTML = out;
-  const v = DATA.reports.filter((r) => r.vs === "verified").length;
-  const p = DATA.reports.filter((r) => r.vs === "pending").length;
-  const rj = DATA.reports.filter((r) => r.vs === "rejected").length;
-  $("repTotal").textContent = DATA.reports.length + " " + T("reports");
+  const v = ALL_REPORTS.filter((r) => r.vs === "verified").length;
+  const p = ALL_REPORTS.filter((r) => r.vs === "pending").length;
+  const rj = ALL_REPORTS.filter((r) => r.vs === "rejected").length;
+  $("repTotal").textContent = ALL_REPORTS.length + " " + T("reports");
 
   /* extras under the report chart: verified / pending / rejected donut.
      A donut is a part-to-whole chart, so it answers "how much of all
      reporting is actually trusted?" — something the per-type bars can't. */
-  const total = DATA.reports.length;
+  const total = ALL_REPORTS.length;
   const box = $("repExtras");
   if (!total) {
     box.innerHTML = `<div class="dt-empty">${T("noReports")}</div>`;
@@ -3544,7 +3823,7 @@ function renderReports() {
    province    → top areas with mini bars                                        */
 function renderPulse() {
   const box = $("pulse");
-  const reps = DATA.reports;
+  const reps = ALL_REPORTS;
   if (!reps.length) {
     box.innerHTML = `<div class="dt-empty">${T("noReports")}</div>`;
     return;
@@ -3556,7 +3835,7 @@ function renderPulse() {
   const buckets = new Array(NB).fill(0);
   reps.forEach((r) => {
     const h = (now - new Date(r.at).getTime()) / 36e5;
-    if (h < 0 || h > 72) return;
+    if (!Number.isFinite(h) || h < 0 || h > 72) return;
     buckets[NB - 1 - Math.floor(h / 6)]++;
   });
   const bMax = Math.max(1, ...buckets);
@@ -3713,7 +3992,7 @@ DATA.stations.forEach((s) => {
   m.on("click", () => select(s.id, true));
   stMarkers[s.id] = m;
 });
-DATA.reports
+ALL_REPORTS
   .filter((r) => r.vs === "verified" && agoH(r.at) <= 48)
   .forEach((r) => {
     L.marker([r.lat, r.lon], {
@@ -3871,6 +4150,169 @@ function renderLines() {
     .join("");
 }
 
+/* ---------------- rain → river response (full-width panel) ---------------- */
+function renderResponse() {
+  const grid = $("respGrid"),
+    note = $("respNote");
+  if (!grid || !note) return;
+  const s = stn(selected);
+  const isWL = s.ty === "water_level";
+  const pair = nearestStation(
+    s,
+    DATA.stations.filter((x) => x.ty !== s.ty),
+  );
+  if (!pair) {
+    note.textContent = "";
+    grid.innerHTML = `<div class="dt-empty">${T("respNoPair")}</div>`;
+    return;
+  }
+  /* always rain gauge → river station, whichever end is selected */
+  const wl = isWL ? s : pair.s;
+  const rf = isWL ? pair.s : s;
+  const wlS = DATA.series[wl.id].lvl.slice(N - 24);
+  const rfS = DATA.series[rf.id].rain.slice(N - 24);
+  const sum24 = rfS.reduce((a, b) => a + (b || 0), 0);
+  let pI = 0;
+  rfS.forEach((v, i) => {
+    if ((v || 0) > (rfS[pI] || 0)) pI = i;
+  });
+  const peak = rfS[pI] || 0;
+  const peakAgo = 23 - pI;
+  const lvlAtPeak = wlS[pI],
+    lvlNow = wlS[23];
+  let hiI = pI;
+  for (let i = pI; i < 24; i++) if (wlS[i] > wlS[hiI]) hiI = i;
+  const lag = hiI - pI;
+  const move = lvlNow - lvlAtPeak;
+  const distTxt =
+    pair.d < 10
+      ? (Math.round(pair.d * 10) / 10).toFixed(1)
+      : String(Math.round(pair.d));
+  note.textContent = T("respPairNote")
+    .replace("{rf}", rf.sh)
+    .replace("{rain}", T("respRain"))
+    .replace("{wl}", wl.sh)
+    .replace("{river}", T("respRiver"))
+    .replace("{d}", distTxt);
+
+  const peakSub =
+    peak > 0
+      ? peakAgo === 0
+        ? T("justNow")
+        : T("hAgo").replace("{h}", peakAgo)
+      : T("respNoPeak");
+  let moveV = "—",
+    moveSub = T("respNoMove"),
+    lagV = "—",
+    lagSub = T("respNoRain");
+  if (peak > 0) {
+    moveV = (move >= 0 ? "▲ +" : "▼ −") + Math.abs(move).toFixed(2) + " m";
+    moveSub = `${lvlAtPeak.toFixed(2)} m → ${lvlNow.toFixed(2)} m`;
+    lagV = `${lag} h`;
+    lagSub = lag === 0 ? T("respLagSame") : T("respAfterPeak");
+  }
+  const cells = [
+    {
+      k: T("respRain24"),
+      v: `${sum24.toFixed(1)} mm`,
+      s: rf.sh,
+    },
+    {
+      k: T("respPeak"),
+      v: peak > 0 ? `${peak.toFixed(1)} mm/h` : "0 mm/h",
+      s: peakSub,
+    },
+    { k: T("respMove"), v: moveV, s: moveSub },
+    { k: T("respLag"), v: lagV, s: lagSub },
+  ];
+  grid.innerHTML = cells
+    .map(
+      (c) =>
+        `<div class="dt-cell"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div><div class="s">${esc(c.s)}</div></div>`,
+    )
+    .join("");
+}
+
+/* ---------------- accessible data table + CSV ---------------- */
+function fmtCSVTime(d) {
+  const m = wib(d);
+  return (
+    m.getFullYear() +
+    "-" +
+    String(m.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(m.getDate()).padStart(2, "0") +
+    " " +
+    String(m.getHours()).padStart(2, "0") +
+    ":00"
+  );
+}
+/* newest first, using the active 24 / 48 / 72 h window */
+function tableRows() {
+  const s = stn(selected),
+    S = DATA.series[selected];
+  const n = +$("win").value,
+    off = N - n,
+    isWL = s.ty === "water_level";
+  const rows = [];
+  for (let i = N - 1; i >= off; i--) {
+    const t = wib(new Date(START.getTime() - (N - 1 - i) * 36e5));
+    const st = Number.isInteger(S.stc[i]) ? S.stc[i] : 0;
+    rows.push({
+      t,
+      val: isWL ? S.lvl[i] : S.rain[i] || 0,
+      st,
+      status: isWL ? SNAME()[st] || SNAME()[0] : "—",
+    });
+  }
+  return { s, isWL, n, rows };
+}
+function renderData() {
+  const table = $("dataTable"),
+    body = $("dataBody"),
+    note = $("dataNote"),
+    thVal = $("dataColVal");
+  if (!table || !body) return;
+  const { s, isWL, rows } = tableRows();
+  if (thVal) thVal.textContent = isWL ? T("riverLvl") : T("rainMmh");
+  table.setAttribute(
+    "aria-label",
+    `${T("dataH")} — ${s.nm} (${isWL ? T("riverLvl") : T("rainMmh")})`,
+  );
+  if (note)
+    note.textContent = T("dataNote")
+      .replace("{nm}", s.nm)
+      .replace("{n}", rows.length)
+      .replace("{c}", rows.length);
+  body.innerHTML = rows
+    .map((r) => {
+      const vt = isWL
+        ? `${r.val.toFixed(2)} m`
+        : `${(r.val || 0).toFixed(1)} mm/h`;
+      const status = isWL
+        ? `<span class="dt-st"><i style="background:${RIB[r.st] || RIB[0]}"></i>${esc(r.status)}</span>`
+        : `<span class="dt-st dt-st--none">—</span>`;
+      return `<tr><td>${esc(fmtDT(r.t))}</td><td class="num">${esc(vt)}</td><td>${status}</td></tr>`;
+    })
+    .join("");
+}
+function csvText() {
+  const { isWL, rows } = tableRows();
+  const head = [
+    T("colTime"),
+    isWL ? T("riverLvl") : T("rainMmh"),
+    T("colStatus"),
+  ];
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [head.map(q).join(",")];
+  rows.forEach((r) => {
+    const vt = isWL ? r.val.toFixed(2) : (r.val || 0).toFixed(1);
+    const status = isWL ? r.status : "—";
+    lines.push([fmtCSVTime(r.t), vt, status].map(q).join(","));
+  });
+  return lines.join("\r\n");
+}
+
 /* ---------------- selection sync ---------------- */
 function select(id, fromMap) {
   selected = id;
@@ -3898,6 +4340,8 @@ function select(id, fromMap) {
   }
   renderTimeline();
   renderLines();
+  renderResponse();
+  renderData();
 }
 
 /* ---------------- language pill ---------------- */
@@ -3923,6 +4367,8 @@ function setLang(l) {
   renderReports();
   renderPulse();
   renderLines();
+  renderResponse();
+  renderData();
   Object.entries(stMarkers).forEach(([sid, m]) =>
     m.setPopupContent(stationPopup(stn(sid))),
   );
@@ -3932,6 +4378,20 @@ function setLang(l) {
 $("win").addEventListener("change", () => {
   renderTimeline();
   renderLines();
+  renderData();
+});
+$("csvBtn").addEventListener("click", () => {
+  const blob = new Blob(["\uFEFF" + csvText()], {
+    type: "text/csv;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `flowsafe-${stn(selected).id}-${$("win").value}h.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 /* segmented language switch (EN | ID) */
 function syncLangSwitch(l) {
@@ -3993,6 +4453,8 @@ renderTimeline();
 renderReports();
 renderPulse();
 renderLines();
+renderResponse();
+renderData();
 
 /* The charts size their view-box from the container width (see chartW), so a
    viewport change needs a redraw — debounced so dragging a window stays cheap. */

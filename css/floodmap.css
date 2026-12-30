@@ -429,14 +429,13 @@
 .fm-tip {
   flex: 1;
   margin-top: 14px;
-  min-height: 178px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
+  justify-content: space-around;
+  gap: 9px;
   background-color: var(--panel-2);
   background-image: linear-gradient(
     180deg,
@@ -450,6 +449,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+.fm-tip .fm-tip-wib {
+  padding: 1px 7px;
+  line-height: 1.5;
 }
 .fm-tip-kicker {
   font-size: 10px;
@@ -465,33 +468,97 @@
   border-radius: 999px;
   padding: 2px 8px;
 }
+.fm-tip-intro {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fm-tip-how {
+  border-left: 2px solid rgba(56, 189, 248, 0.45);
+  padding-left: 9px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fm-tip-how strong {
+  color: var(--text);
+  font-weight: 600;
+}
+/* guide rows — same boxed-row shape as the nearby-station tabs in Area
+   profile, so the bottom of both columns reads as one system */
+/* shared color kinds: river/water-level = sky blue, rainfall = violet,
+   limits = silver, status ribbon = white — the same hues as the charts */
+.fm-tip-row,
+.fm-near-row {
+  --row-tint: 232, 232, 236;
+  --row-ink: 232, 232, 236;
+}
+.fm-tip-row[data-kind="line"],
+.fm-near-row[data-kind="line"] {
+  --row-tint: 56, 189, 248;
+  --row-ink: 125, 211, 252;
+}
+.fm-tip-row[data-kind="bars"],
+.fm-near-row[data-kind="bars"] {
+  --row-tint: 167, 139, 250;
+  --row-ink: 196, 181, 253;
+}
+.fm-tip-row[data-kind="limits"] {
+  --row-tint: 212, 212, 218;
+  --row-ink: 226, 226, 232;
+}
+.fm-tip-row[data-kind="status"] {
+  --row-tint: 232, 232, 236;
+  --row-ink: 244, 244, 245;
+}
 .fm-tip-legend {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.fm-tip-legend li {
+.fm-tip-legend .fm-tip-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--muted);
+  gap: 8px;
+  padding: 4px 9px;
+  border: 1px solid rgba(var(--row-tint), 0.2);
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--row-tint), 0.085),
+    rgba(10, 10, 11, 0.45) 55%
+  );
+  color: var(--text);
 }
-.fm-tip-legend i {
+.fm-tip-ic {
   flex: none;
   width: 22px;
-  height: 12px;
-  position: relative;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(var(--row-tint), 0.36);
+  border-radius: 7px;
+  color: rgb(var(--row-ink));
+  background: linear-gradient(
+    180deg,
+    rgba(var(--row-tint), 0.18),
+    rgba(var(--row-tint), 0.06)
+  );
 }
-.fm-tip-legend i::before {
+.fm-tip-ic i {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 10px;
+}
+.fm-tip-ic i::before {
   content: "";
   position: absolute;
 }
-.fm-tip-legend i.ln::before {
+.fm-tip-ic i.ln::before {
   left: 0;
   right: 0;
   top: 50%;
@@ -500,25 +567,89 @@
   border-radius: 2px;
   background: #38bdf8;
 }
-.fm-tip-legend i.bar::before {
-  left: 7px;
+.fm-tip-ic i.bar::before {
+  left: 50%;
   top: 0;
-  width: 8px;
-  height: 12px;
+  width: 6px;
+  height: 10px;
+  margin-left: -3px;
   border-radius: 2px;
   background: #a78bfa;
-  opacity: 0.65;
+  opacity: 0.75;
 }
-.fm-tip-legend i.dash::before {
+.fm-tip-ic i.dash::before {
   left: 0;
   right: 0;
   top: 50%;
   border-top: 1px dashed #d4d4da;
-  opacity: 0.75;
+  opacity: 0.8;
+}
+.fm-tip-ic i.rib::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #4c4c54 0 25%,
+    #8b8b94 25% 50%,
+    #d4d4da 50% 75%,
+    #ffffff 75% 100%
+  );
+  opacity: 0.85;
+}
+.fm-tip-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fm-tip-name {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-tip-sub {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-tip-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.fm-tip-tag {
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--row-ink));
+  opacity: 0.9;
+  white-space: nowrap;
+}
+.fm-tip-unit {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .fm-tip-insight {
   border-top: 1px solid var(--line);
-  padding-top: 11px;
+  padding-top: 9px;
 }
 .fm-tip-insight .k {
   font-size: 10px;
@@ -616,11 +747,231 @@
   padding: 10px 12px;
 }
 .fm-det-note {
-  margin-top: 14px;
+  /* bottom spacing to the area profile card now comes from the card's own
+     auto margins (desktop) / explicit margin (single-column), so the two
+     visual gaps around the card come out equal */
+  margin: 14px 0 0;
   font-size: 11.5px;
   color: var(--faint);
   border-left: 2px solid #3a3a41;
   padding-left: 10px;
+}
+
+/* ---------- details panel: area profile card ----------
+   Mirrors the "How to read this chart" card in Station Trend. The panels
+   stretch to equal height; top and bottom auto margins split the leftover
+   column space evenly, so the card floats midway between the station facts
+   above it and the panel bottom instead of leaving one big gap above it. */
+.fm-panel--details {
+  display: flex;
+  flex-direction: column;
+}
+.fm-panel--details #details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.fm-area {
+  margin-top: auto;
+  margin-bottom: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background-color: var(--panel-2);
+  background-image: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.055),
+    rgba(167, 139, 250, 0.035) 60%,
+    transparent
+  );
+}
+.fm-area-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+.fm-area-sub .k {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.fm-area-sub .hint {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.fm-area .fm-tip-wib {
+  padding: 1px 7px;
+  line-height: 1.5;
+}
+.fm-near {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fm-near-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 9px;
+  border: 1px solid rgba(var(--row-tint), 0.2);
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--row-tint), 0.085),
+    rgba(10, 10, 11, 0.45) 55%
+  );
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+.fm-near-row:hover {
+  border-color: rgba(var(--row-tint), 0.5);
+  background: linear-gradient(
+    90deg,
+    rgba(var(--row-tint), 0.15),
+    rgba(255, 255, 255, 0.045) 65%
+  );
+}
+.fm-near-row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.fm-near-ic {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(var(--row-tint), 0.36);
+  border-radius: 7px;
+  color: rgb(var(--row-ink));
+  background: linear-gradient(
+    180deg,
+    rgba(var(--row-tint), 0.18),
+    rgba(var(--row-tint), 0.06)
+  );
+}
+.fm-near-ic svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+.fm-near-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fm-near-name {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-near-sub {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-near-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.fm-near-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fm-near-dist {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fm-area-rec {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.fm-rec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin: 0;
+}
+.fm-rec > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+.fm-rec dt {
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.fm-rec dd {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fm-area-roll {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+/* narrow phones: let station names and guide labels wrap instead of truncating */
+@media (max-width: 520px) {
+  .fm-near-name,
+  .fm-near-sub,
+  .fm-tip-name,
+  .fm-tip-sub {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-near-row {
+    transition: none;
+  }
 }
 
 /* ---------- community reports feed ---------- */
@@ -663,9 +1014,26 @@
 }
 
 /* ================= RESPONSIVE PASS (tablets + phones) ================= */
+/* keep the base .fm-side max-height (640px, later in the file) from
+   overriding the tablet cap */
+@media (max-width: 880px) {
+  .fm-side {
+    max-height: 320px;
+    overflow: auto;
+  }
+  /* single-column stack: keep the old breathing room between the note and
+     the area profile card (no leftover height to centre it in) */
+  .fm-panel--details .fm-area {
+    margin-top: 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .fm-head {
     padding: 56px 16px 0;
+  }
+  .fm-head-inner {
+    padding-bottom: 40px;
   }
   .fm-head h1 {
     font-size: clamp(1.8rem, 8vw, 2.6rem);
@@ -676,12 +1044,153 @@
   .fm-wrap .cta-band {
     margin: 64px -16px 0;
   }
-  /* give the map a bit less height on phones */
+  .fm-filters {
+    margin: 18px 0 12px;
+    gap: 8px;
+  }
+
+  /* stat cards fold into one tidy summary panel: label + note on the left,
+     big value on the right, hairline dividers between rows */
+  .fm-stats {
+    grid-template-columns: 1fr;
+    gap: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .fm-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "k b"
+      "s b";
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .fm-stat + .fm-stat {
+    border-top: 1px solid var(--line);
+  }
+  .fm-stat .k {
+    grid-area: k;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+  .fm-stat b {
+    grid-area: b;
+    margin: 0;
+    font-size: 26px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .fm-stat b small {
+    font-size: 12px;
+  }
+  .fm-stat .s {
+    grid-area: s;
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  /* island groups: wrapping pills; the open island's cities appear as
+     chips in a labelled panel underneath the pill rows */
+  .fm-side {
+    max-height: none;
+    overflow: visible;
+    min-width: 0;
+    padding: 12px 14px 13px;
+    gap: 10px;
+  }
+  #groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    overflow: visible;
+  }
+  .fm-group {
+    display: contents;
+  }
+  .fm-group-head {
+    flex: 0 0 auto;
+    width: auto;
+    gap: 6px;
+    padding: 6px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+    font-size: 12px;
+  }
+  .fm-group-head:hover {
+    background: #1c1c20;
+  }
+  .fm-group-head .cnt {
+    display: none;
+  }
+  .fm-group-head .chev {
+    width: 11px;
+    height: 11px;
+  }
+  .fm-group.open .fm-group-head {
+    border-color: #52525b;
+    background: #202024;
+    color: #fff;
+  }
+  .fm-group-body {
+    order: 1;
+    flex: 1 0 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 9px 0 1px;
+  }
+  .fm-group.open .fm-group-body {
+    display: flex;
+  }
+  .fm-group-body::before {
+    content: attr(data-rg-name);
+    flex: 1 0 100%;
+    padding-left: 2px;
+    font-size: 9px;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .fm-city {
+    width: auto;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+    font-size: 11.5px;
+  }
+  .fm-city:hover {
+    background: #1c1c20;
+  }
+  .fm-city .v {
+    margin-left: 2px;
+    font-size: 10.5px;
+  }
+  .fm-side-note {
+    display: none;
+  }
+
+  /* same calm map height as the home live-map card; the legend docks
+     below the map (see home.css .map-card .legend) */
   #map {
-    min-height: 400px;
+    height: 340px;
+    min-height: 340px;
   }
   .map-body {
-    min-height: 400px;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -689,11 +1198,5 @@
   /* one report per row on small phones */
   .fm-feed {
     grid-template-columns: 1fr;
-  }
-  .fm-stat {
-    padding: 16px 18px;
-  }
-  .fm-stat b {
-    font-size: 28px;
   }
 }
