@@ -3056,6 +3056,7 @@ const I18N = {
     ctaReport: "Report a Hazard",
     mapTitle: "Flood Conditions — Indonesia",
     feedTitle: "Latest Reports",
+    feedDot: (n, t) => `Show report ${n} of ${t}`,
     legendSeverity: "River status",
     sevLow: "Normal",
     sevMod: "Alert",
@@ -3147,6 +3148,7 @@ const I18N = {
     ctaReport: "Laporkan Bahaya",
     mapTitle: "Kondisi Banjir — Indonesia",
     feedTitle: "Laporan Terbaru",
+    feedDot: (n, t) => `Tampilkan laporan ${n} dari ${t}`,
     legendSeverity: "Status sungai",
     sevLow: "Normal",
     sevMod: "Waspada",
@@ -3207,8 +3209,8 @@ const I18N = {
       flooded_road: "Jalan tergenang",
       blocked_drain: "Saluran tersumbat",
       dangerous_area: "Area berbahaya",
-      property_flooding: "Properti terendam",
-      heavy_rain: "Hujan deras",
+      property_flooding: "Rumah/properti terendam",
+      heavy_rain: "Hujan lebat",
       other: "Lainnya",
     },
     ago: (h) =>
@@ -3251,6 +3253,21 @@ const esc = (s = "") =>
 /* reports submitted on report.html live in localStorage — merge them into
    the demo dataset so what residents report actually shows up here */
 const REPORTS_KEY = "flowsafe_reports_id_v1";
+/* report.html stores the human-readable form labels; map them onto the
+   canonical type keys and severity classes used by the demo feed. */
+const REPORT_TY = {
+  "Flooded road": "flooded_road",
+  "Blocked drain": "blocked_drain",
+  "Property flooding": "property_flooding",
+  "Heavy rainfall": "heavy_rain",
+  Other: "other",
+  flooded_road: "flooded_road",
+  blocked_drain: "blocked_drain",
+  dangerous_area: "dangerous_area",
+  property_flooding: "property_flooding",
+  heavy_rain: "heavy_rain",
+  other: "other",
+};
 function localReports() {
   try {
     const arr = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
@@ -3264,8 +3281,8 @@ function localReports() {
           Number.isFinite(r.lng),
       )
       .map((r) => ({
-        ty: r.type,
-        se: r.severity,
+        ty: REPORT_TY[r.type] || r.type,
+        se: r.severity === "moderate" ? "medium" : r.severity,
         vs: r.status,
         at: r.created_at,
         nm: r.location || "Community report",
@@ -3490,6 +3507,58 @@ window.addEventListener("load", () => {
 });
 
 /* ================= LIVE FEED (latest community reports) ================= */
+/* On phones the reports are a one-card carousel: a full report fills the
+   strip, and swiping / dragging / dot taps / arrow keys bring the next one
+   in. feedIdx remembers the open report across re-renders (EN/ID switch). */
+let feedIdx = 0;
+let feedScrollRaf = 0;
+
+function feedItems() {
+  return [...document.querySelectorAll("#feedSide .feed-item")];
+}
+function feedSetActive(i) {
+  feedIdx = i;
+  document.querySelectorAll("#feedSide .feed-dot").forEach((d, di) => {
+    const on = di === i;
+    d.classList.toggle("on", on);
+    if (on) d.setAttribute("aria-current", "true");
+    else d.removeAttribute("aria-current");
+  });
+}
+/* index of the report nearest the middle of the strip's viewport */
+function feedNearest(list) {
+  const lr = list.getBoundingClientRect();
+  const mid = lr.left + lr.width / 2;
+  let best = 0;
+  let bestDist = Infinity;
+  feedItems().forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const d = Math.abs(r.left + r.width / 2 - mid);
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  });
+  return best;
+}
+function feedGo(i, smooth) {
+  const list = document.querySelector("#feedSide .feed-list");
+  const items = feedItems();
+  if (!list || !items.length) return;
+  const next = Math.max(0, Math.min(items.length - 1, i));
+  /* offset from the current position, so padding / gap never matter */
+  const target =
+    list.scrollLeft +
+    (items[next].getBoundingClientRect().left -
+      list.getBoundingClientRect().left);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  list.scrollTo({
+    left: target,
+    behavior: smooth && !reduce ? "smooth" : "auto",
+  });
+  feedSetActive(next);
+}
+
 function renderFeed() {
   const items = ALL_REPORTS.filter((r) => r.vs !== "rejected")
     .sort((a, b) => new Date(b.at) - new Date(a.at))
@@ -3500,16 +3569,103 @@ function renderFeed() {
     low: "moderate",
     critical: "critical",
   };
-  document.getElementById("feedSide").innerHTML =
-    `<h4>${T("feedTitle")}</h4>` +
+  const startIdx = Math.min(feedIdx, Math.max(0, items.length - 1));
+  const side = document.getElementById("feedSide");
+  side.innerHTML =
+    `<div class="feed-top"><h4>${T("feedTitle")}</h4>` +
+    `<div class="feed-nav">` +
     items
-      .map((r) => {
-        return `<div class="feed-item">
+      .map(
+        (_, i) =>
+          `<button type="button" class="feed-dot${i === startIdx ? " on" : ""}" data-i="${i}" aria-label="${esc(T("feedDot")(i + 1, items.length))}"${i === startIdx ? ' aria-current="true"' : ""}></button>`,
+      )
+      .join("") +
+    `</div></div>` +
+    `<div class="feed-list" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${esc(T("feedTitle"))}">` +
+    items
+      .map((r, i) => {
+        return `<div class="feed-item" data-i="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${items.length}">
           <div class="t"><i class="dot ${dotCls[r.se] || "moderate"}"></i>${esc(T("ty")[r.ty] || r.ty)}</div>
           <div class="l">${esc(r.nm)} · ${T("ago")(agoH(r.at))}</div>
         </div>`;
       })
-      .join("");
+      .join("") +
+    `</div>`;
+
+  const list = side.querySelector(".feed-list");
+  if (!list) return;
+
+  /* pager dots */
+  side.querySelectorAll(".feed-dot").forEach((d) =>
+    d.addEventListener("click", () => feedGo(+d.dataset.i, true)),
+  );
+  /* keyboard: left / right arrows page through reports on phones */
+  list.addEventListener("keydown", (e) => {
+    if (!matchMedia("(max-width: 640px)").matches) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      feedGo(feedIdx + 1, true);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      feedGo(feedIdx - 1, true);
+    }
+  });
+  /* keep the active dot in step with touch swipes and snapping */
+  list.addEventListener(
+    "scroll",
+    () => {
+      cancelAnimationFrame(feedScrollRaf);
+      feedScrollRaf = requestAnimationFrame(() => {
+        if (matchMedia("(max-width: 640px)").matches)
+          feedSetActive(feedNearest(list));
+      });
+    },
+    { passive: true },
+  );
+  /* mouse drag for narrow desktop windows (touch uses native scrolling) */
+  let drag = null;
+  list.addEventListener("pointerdown", (e) => {
+    if (
+      e.pointerType !== "mouse" ||
+      e.button !== 0 ||
+      !matchMedia("(max-width: 640px)").matches
+    )
+      return;
+    drag = { id: e.pointerId, x: e.clientX, left: list.scrollLeft, moved: false };
+    try {
+      list.setPointerCapture(e.pointerId);
+    } catch {}
+  });
+  list.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 6) return;
+      drag.moved = true;
+      list.classList.add("dragging");
+    }
+    list.scrollLeft = drag.left - dx;
+    e.preventDefault();
+  });
+  const endDrag = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const moved = drag.moved;
+    drag = null;
+    list.classList.remove("dragging");
+    if (moved) feedGo(feedNearest(list), true);
+  };
+  list.addEventListener("pointerup", endDrag);
+  list.addEventListener("pointercancel", endDrag);
+  list.addEventListener("lostpointercapture", endDrag);
+
+  /* restore the report the reader was on (e.g. after switching language) */
+  if (startIdx > 0) {
+    const el = feedItems()[startIdx];
+    if (el)
+      list.scrollLeft +=
+        el.getBoundingClientRect().left - list.getBoundingClientRect().left;
+  }
+  feedSetActive(startIdx);
 }
 
 /* ================= LANGUAGE PILL ================= */

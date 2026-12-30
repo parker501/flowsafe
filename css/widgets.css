@@ -1,24 +1,133 @@
 /* ================= FLOWSAFE — SHARED WIDGETS =================
    Two floating widgets shared by all six pages:
-     · the monochrome chat helper (bottom-right)
-     · the rain-sound toggle    (bottom-left)
+     · the monochrome chat helper      (bottom-right)
+     · the background volume control   (bottom-left)
    Kept separate from the page CSS so every page gets exactly the same
    widgets. Palette follows the site: #0a0a0b / #131315 / #1a1a1d / #26262b.
 */
 
-/* ---------------- Rain sound toggle ---------------- */
-/* A fixed 44x44 icon button that mirrors the chat launcher on the opposite
-   corner. Its box NEVER changes size — the label is a tooltip that floats
-   beside it, so toggling between "Sound on" and "Sound off" (different text
-   widths) can't re-measure the button. Only opacity/transform animate, which
-   is what keeps the mute/unmute click perfectly still.
-   JS (js/sfx.js) creates the button and flips .is-on / .is-off. */
-.fs-sound {
+/* ---------------- Background volume control ---------------- */
+/* A fixed 44x44 speaker button at bottom-left. Hovering the icon drops it
+   down and unfurls a vertical volume line above it: drag the line up/down
+   (or scroll over the widget) to change the rain ambience volume.
+   JS (js/sfx.js) creates the widget, drives the fill/thumb and audio volume. */
+.fs-volume {
   position: fixed;
   left: 20px;
   bottom: 20px;
   z-index: 2100;
+  width: 44px;
+  height: 44px;
+}
 
+/* The vertical rail sits behind/above the speaker button and is invisible
+   to layout (absolutely positioned). Transform origin at the bottom makes it
+   unfurl upward while the icon drops down on hover. */
+.fs-volume-rail {
+  position: absolute;
+  left: 0;
+  bottom: 52px;
+  width: 44px;
+  height: 132px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+
+  padding: 8px 0 6px;
+  border: 1px solid #26262b;
+  border-radius: 12px;
+  background: #131315;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scaleY(0.35);
+  transform-origin: bottom center;
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.fs-volume:hover .fs-volume-rail,
+.fs-volume:focus-within .fs-volume-rail,
+.fs-volume.is-open .fs-volume-rail {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scaleY(1);
+}
+
+.fs-volume-rail:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fs-volume-readout {
+  font: 600 10.5px/1 Inter, system-ui, sans-serif;
+  color: #d4d4d8;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.fs-volume-track {
+  position: relative;
+  flex: 1;
+  width: 6px;
+  min-height: 72px;
+  border-radius: 999px;
+  background: #3a3a41;
+}
+
+.fs-volume-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  border-radius: 999px;
+  background: #f4f4f5;
+  /* Mute/unmute glides the fill down to 0% / back up; dragging is instant. */
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-volume-thumb {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #0a0a0b;
+  border-radius: 50%;
+  background: #f4f4f5;
+  box-shadow: 0 0 0 1px #f4f4f5;
+  transform: translate(-50%, 50%);
+  transition:
+    bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.12s ease;
+}
+
+.fs-volume.is-dragging .fs-volume-thumb {
+  transform: translate(-50%, 50%) scale(1.18);
+}
+
+/* While dragging (or scrolling the wheel) the thumb and fill must track the
+   pointer with zero lag, so the position transitions are switched off. */
+.fs-volume.is-dragging .fs-volume-fill {
+  transition: none;
+}
+
+.fs-volume.is-dragging .fs-volume-thumb {
+  transition: transform 0.12s ease;
+}
+
+/* The speaker button keeps its fixed 44x44 box; only its transform animates
+   when hovered, so the icon visibly slides down as the rail unfurls. */
+.fs-sound {
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
@@ -36,7 +145,13 @@
     background 0.18s ease,
     border-color 0.18s ease,
     color 0.18s ease,
-    transform 0.12s ease;
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-volume:hover .fs-sound,
+.fs-volume:focus-within .fs-sound,
+.fs-volume.is-open .fs-sound {
+  transform: translateY(14px);
 }
 
 .fs-sound:hover {
@@ -45,7 +160,7 @@
 }
 
 .fs-sound:active {
-  transform: scale(0.94);
+  transform: translateY(14px) scale(0.94);
 }
 
 .fs-sound:focus-visible {
@@ -408,7 +523,7 @@
     height: min(72vh, 520px);
   }
 
-  .fs-sound {
+  .fs-volume {
     left: 16px;
     bottom: 16px;
   }
@@ -434,6 +549,9 @@
   .fs-chat-panel,
   .fs-chip,
   .fs-chat-send,
+  .fs-volume-rail,
+  .fs-volume-fill,
+  .fs-volume-thumb,
   .fs-sound,
   .fs-sound-icon svg,
   .fs-sound-tip {
@@ -443,7 +561,7 @@
 
 @media print {
   .fs-chat,
-  .fs-sound {
+  .fs-volume {
     display: none !important;
   }
 }
@@ -473,9 +591,13 @@
 
 /* Short landscape phones: tuck the floating controls into the corners. */
 @media (max-height: 480px) {
-  .fs-sound {
+  .fs-volume {
     bottom: 12px;
     left: 12px;
+  }
+
+  .fs-volume-rail {
+    height: 96px;
   }
 
   .fs-chat-launcher {

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -30,9 +30,9 @@
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     />
     <!-- shared design system, then page-specific styles (?v= cache-buster) -->
-    <link rel="stylesheet" href="css/home.css?v=11" />
-    <link rel="stylesheet" href="css/data-trends.css?v=12" />
-    <link rel="stylesheet" href="css/widgets.css?v=5" />
+    <link rel="stylesheet" href="css/home.css?v=16" />
+    <link rel="stylesheet" href="css/data-trends.css?v=14" />
+    <link rel="stylesheet" href="css/widgets.css?v=7" />
   </head>
   <body>
     <!-- ================= NAVBAR (same as home) ================= -->
@@ -155,6 +155,7 @@
           </div>
           <div class="dt-chips" id="chips"></div>
           <div class="dt-chart" id="timeline"></div>
+          <div class="dt-tip" id="tlTip" role="tooltip"></div>
           <div class="dt-legend">
             <span
               ><i class="k" style="background: #38bdf8"></i
@@ -220,6 +221,105 @@
         </div>
       </div>
 
+      <!-- ================= RAIN → RIVER RESPONSE ================= -->
+      <div class="dt-panel dt-response">
+        <div class="dt-panel-head">
+          <h3 data-i18n="respH">Rain → river response</h3>
+          <span class="dt-note" id="respNote">–</span>
+        </div>
+        <div class="dt-resp-grid" id="respGrid"></div>
+        <div class="dt-resp-src" data-i18n="respSrc">
+          Descriptive comparison of the last 24 h using the nearest
+          opposite-type station; not a forecast or official warning.
+        </div>
+      </div>
+
+      <!-- ================= ACCESSIBLE DATA TABLE + METHODOLOGY ================= -->
+      <div class="dt-data">
+        <div class="dt-panel dt-table-panel">
+          <div class="dt-panel-head">
+            <h3 data-i18n="dataH">Data table</h3>
+          </div>
+          <div class="dt-data-tools">
+            <span class="dt-note" id="dataNote">–</span>
+            <button type="button" class="dt-csv-btn" id="csvBtn">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
+              </svg>
+              <span data-i18n="csvBtn">Download CSV</span>
+            </button>
+          </div>
+          <div class="dt-table-wrap" id="dataTableWrap">
+            <table class="dt-table" id="dataTable" aria-label="Data table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="colTime">Time (WIB)</th>
+                  <th scope="col" id="dataColVal">Value</th>
+                  <th scope="col" data-i18n="colStatus">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dataBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dt-panel dt-method-panel">
+          <div class="dt-panel-head">
+            <h3 data-i18n="methodH">Methodology &amp; limits</h3>
+          </div>
+          <ol class="dt-method" id="methodList">
+            <li>
+              <b data-i18n="meth1K">Data</b> —
+              <span data-i18n="meth1"
+                >Synthetic demo readings for 25 Indonesian stations (16
+                river-level, 9 rain gauges), hourly over the last 72 h; times
+                are WIB (UTC+7).</span
+              >
+            </li>
+            <li>
+              <b data-i18n="meth2K">Status levels</b> —
+              <span data-i18n="meth2"
+                >River-level status follows each station's official Alert,
+                Warning and Danger thresholds. Rain gauges have no status
+                thresholds.</span
+              >
+            </li>
+            <li>
+              <b data-i18n="meth3K">Rainfall</b> —
+              <span data-i18n="meth3"
+                >Bars show hourly rainfall intensity in mm/h. River-level
+                stations in this demo do not report rain, so the response
+                panel pairs them with the nearest rain gauge.</span
+              >
+            </li>
+            <li>
+              <b data-i18n="meth4K">Community reports</b> —
+              <span data-i18n="meth4"
+                >Charts merge the demo seed with non-rejected reports saved in
+                this browser. Rejected reports are hidden; the activity
+                sparkline only covers the last 72 h.</span
+              >
+            </li>
+            <li>
+              <b data-i18n="meth5K">Limits</b> —
+              <span data-i18n="meth5"
+                >Charts are descriptive, not forecasts or official warnings.
+                Lag is a simple same-window comparison, not a hydraulic model;
+                follow BMKG and local authority guidance.</span
+              >
+            </li>
+          </ol>
+        </div>
+      </div>
+
       <!-- ================= SOURCE STRIP ================= -->
       <div class="dt-src">
         <span
@@ -257,8 +357,8 @@
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/data-trends.js?v=13"></script>
-    <script src="js/sfx.js?v=4"></script>
-    <script src="js/chatbot.js?v=2"></script>
+    <script src="js/data-trends.js?v=15"></script>
+    <script src="js/sfx.js?v=8"></script>
+    <script src="js/chatbot.js?v=3"></script>
   </body>
 </html>

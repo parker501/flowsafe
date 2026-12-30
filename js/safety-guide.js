@@ -84,7 +84,62 @@ $("#kitGrid").addEventListener("change", (e) => {
   localStorage.setItem(KIT_KEY, JSON.stringify([...done]));
   renderKit();
 });
-$("#printBtn").onclick = () => window.print();
+/* Print ONLY the items you ticked — normal weight, never bold — on one
+   clean sheet, then clean up the print-only flags when the dialog closes.
+   The style guard makes the button self-contained even if an older stylesheet
+   is still cached by the browser. */
+const KIT_TICK_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+
+function ensurePrintGuard() {
+  if (document.getElementById("kitPrintGuard")) return;
+  const s = document.createElement("style");
+  s.id = "kitPrintGuard";
+  s.textContent = `@media print {
+    body.print-kit-only .guide { display: none !important; }
+    body.print-kit-only #before.reveal { display: block !important; opacity: 1 !important; }
+    body.print-kit-only #before .guide-head,
+    body.print-kit-only #before .cards > :not(.kit),
+    body.print-kit-only .kit-bar,
+    body.print-kit-only .kit-done { display: none !important; }
+    body.print-kit-only #before .cards,
+    body.print-kit-only .kit { display: block !important; }
+    body.print-kit-only .kit-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; }
+    body.print-kit-only .kit-grid label.has-check { display: flex !important; color: #000 !important; background: #fff !important; font-weight: 400 !important; }
+    body.print-kit-only .kit-grid label:not(.has-check) { display: none !important; }
+    body.print-kit-only .kit-grid label.has-check span,
+    body.print-kit-only .kit-grid input:checked + span { font-weight: 400 !important; }
+    body.print-kit-only .kit-grid input {
+      display: inline-block !important; width: 15px !important; height: 15px !important;
+      -webkit-appearance: none; appearance: none; border: 1.5px solid #000; background: #fff;
+    }
+    body.print-kit-only .kit-grid input:checked {
+      background-color: #000;
+      background-image: url("${KIT_TICK_SVG}");
+      background-position: center; background-size: 12px 12px; background-repeat: no-repeat;
+    }
+    body.print-kit-only .kit-none { display: none; }
+    body.print-kit-only.no-kit-selected .kit-none { display: block !important; color: #000 !important; }
+  }`;
+  document.head.appendChild(s);
+}
+
+$("#printBtn").onclick = () => {
+  ensurePrintGuard();
+  /* Also sync has-check straight from the checkbox state, in case anything
+     outside renderKit changed a checkbox before printing. */
+  $("#kitGrid")
+    .querySelectorAll("label")
+    .forEach((l) => l.classList.toggle("has-check", l.querySelector("input").checked));
+  document.body.classList.toggle("no-kit-selected", done.size === 0);
+  document.body.classList.add("print-kit-only");
+  const cleanup = () => {
+    document.body.classList.remove("print-kit-only", "no-kit-selected");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+};
 renderKit();
 window.addEventListener("flowsafe:lang", renderKit);
 

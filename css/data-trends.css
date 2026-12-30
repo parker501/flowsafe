@@ -297,11 +297,226 @@
 .dt-tip .r {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 14px;
 }
 .dt-tip .r i {
   font-style: normal;
   color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dt-tip .sw {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+#tlTip {
+  min-width: 172px;
+}
+
+/* ---------- rain → river response ---------- */
+.dt-response {
+  margin-top: 14px;
+}
+.dt-resp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.dt-cell .s {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--faint);
+}
+.dt-resp-src {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+@media (max-width: 760px) {
+  .dt-resp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .dt-resp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- accessible data table + methodology ---------- */
+.dt-data {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+  align-items: start;
+}
+.dt-data-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.dt-data-tools .dt-note {
+  text-align: left;
+}
+.dt-csv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font:
+    600 11.5px Inter,
+    sans-serif;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.dt-csv-btn:hover {
+  border-color: #5a5a62;
+  background: #1c1c20;
+}
+.dt-csv-btn:focus-visible {
+  outline: 2px solid #8b8b94;
+  outline-offset: 2px;
+}
+.dt-csv-btn svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.dt-table-wrap {
+  max-height: 330px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f47 transparent;
+}
+.dt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.dt-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #17171a;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dt-table td {
+  padding: 7px 11px;
+  color: var(--text);
+  border-bottom: 1px solid #1c1c20;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.dt-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.dt-table th:nth-child(2),
+.dt-table td:nth-child(2),
+.dt-table th:nth-child(3),
+.dt-table td:nth-child(3) {
+  text-align: right;
+}
+.dt-table td.num {
+  font-weight: 600;
+}
+.dt-st {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--muted);
+}
+.dt-st i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+.dt-st--none {
+  color: var(--faint);
+}
+.dt-method {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  counter-reset: meth;
+}
+.dt-method li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  counter-increment: meth;
+}
+.dt-method li::before {
+  content: counter(meth);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e1e23;
+  border: 1px solid var(--line);
+  font:
+    600 9px "Space Grotesk",
+    Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.dt-method b {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 880px) {
+  .dt-data {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .dt-table th,
+  .dt-table td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }
 
 /* ---------- source strip ---------- */

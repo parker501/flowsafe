@@ -28,72 +28,84 @@ function toast(msg, ok = true) {
 }
 
 /* ============ "database" — localStorage (persists across refreshes) ============ */
-const STORE_KEY = "flowwatch_reports"; // same key the other pages will use → shared data
+/* Shared with home.html + floodmap.html so a report submitted here shows up on
+   the live map and home feed. Older builds stored demo rows under a different
+   key — that legacy key is explicitly discarded below. */
+const STORE_KEY = "flowsafe_reports_id_v1";
+try {
+  localStorage.removeItem("flowwatch_reports");
+} catch {}
 const SEED = [
   {
     type: "Flooded road",
     severity: "critical",
-    lat: 3.0738,
-    lng: 101.6068,
-    location: "SS15, Subang Jaya",
-    description: "Knee-deep water near the commercial strip, two cars stalled.",
+    lat: -6.289,
+    lng: 106.717,
+    location: "Jl. Raya Ciputat, Tangerang Selatan",
+    description:
+      "Air setinggi lutut orang dewasa di depan pasar; dua mobil mogok di tengah jalan.",
     status: "verified",
     hoursAgo: 3,
   },
   {
     type: "Heavy rainfall",
     severity: "high",
-    lat: 3.139,
-    lng: 101.6869,
-    location: "Kuala Lumpur City Centre",
-    description: "Non-stop rain for the past hour, drains overflowing.",
+    lat: -6.914,
+    lng: 107.609,
+    location: "Jl. Buah Batu, Bandung",
+    description:
+      "Hujan deras lebih dari satu jam, saluran air di pinggir jalan mulai meluap.",
     status: "verified",
     hoursAgo: 5,
   },
   {
     type: "Blocked drain",
     severity: "moderate",
-    lat: 3.1073,
-    lng: 101.6067,
-    location: "Petaling Jaya",
-    description: "Drain clogged with leaves, water pooling on the roadside.",
+    lat: -6.993,
+    lng: 110.421,
+    location: "Jl. Pemuda, Semarang",
+    description:
+      "Drainase tersumbat sampah dan daun; air menggenang di sisi jalan.",
     status: "pending",
     hoursAgo: 7,
   },
   {
     type: "Property flooding",
     severity: "moderate",
-    lat: 3.2149,
-    lng: 101.7278,
-    location: "Ampang",
-    description: "Seepage into a ground-floor shop lot.",
+    lat: -7.262,
+    lng: 112.748,
+    location: "Jl. Raya Darmo, Surabaya",
+    description:
+      "Air merembes masuk ke toko di lantai dasar setinggi mata kaki.",
     status: "pending",
     hoursAgo: 10,
   },
   {
     type: "Flooded road",
     severity: "high",
-    lat: 3.0327,
-    lng: 101.4458,
-    location: "Klang",
-    description: "Water over the road surface at the junction.",
+    lat: -2.976,
+    lng: 104.752,
+    location: "Jl. Kapten A. Rivai, Palembang",
+    description:
+      "Air dari Sungai Musi merendam badan jalan di depan rumah sakit; hanya satu lajur yang bisa dilewati.",
     status: "rejected",
     hoursAgo: 26,
   },
   {
     type: "Other",
     severity: "low",
-    lat: 3.0698,
-    lng: 101.65,
-    location: "Petaling Jaya",
-    description: "Slight ponding on the shoulder, passable with care.",
+    lat: -5.141,
+    lng: 119.432,
+    location: "Jl. Perintis Kemerdekaan, Makassar",
+    description:
+      "Genangan tipis di bahu jalan, masih bisa dilewati dengan hati-hati.",
     status: "verified",
     hoursAgo: 20,
   },
 ];
 function loadReports() {
   let saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-  if (!saved) {
+  if (!Array.isArray(saved)) {
     const now = Date.now();
     saved = SEED.map((r) => ({
       ...r,
@@ -107,11 +119,12 @@ function loadReports() {
 const saveAll = (list) => localStorage.setItem(STORE_KEY, JSON.stringify(list));
 
 /* ============ map ============ */
-const KL = [3.12, 101.58];
+/* Same Indonesia-wide starting view as the home and flood map pages. */
+const ID_CENTER = [-2.3, 117.6];
 const map = L.map("map", {
   zoomControl: false,
   scrollWheelZoom: false,
-}).setView(KL, 10.4);
+}).setView(ID_CENTER, 4);
 L.control.zoom({ position: "bottomright" }).addTo(map);
 /* Esri World Dark Gray — free, no API key, and truly monochrome.
    (CARTO dark_all started returning "API KEY REQUIRED" tiles.) */
@@ -123,6 +136,57 @@ L.tileLayer(
       "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS",
   },
 ).addTo(map);
+
+/* Popups stay put: Leaflet's default autoPan slides the whole map when a
+   popup would cross an edge. Keep the map fixed and nudge the popup instead. */
+const POPUP_OPTS = { autoPan: false, maxWidth: 300 };
+
+function clampPopup(e) {
+  const popup = e.popup;
+  const el = popup.getElement();
+  if (!el) return;
+
+  if (!popup._baseOffset) {
+    const o = popup.options.offset || [0, 7];
+    popup._baseOffset = L.point(
+      o[0] !== undefined ? o[0] : o.x,
+      o[1] !== undefined ? o[1] : o.y,
+    );
+  }
+  popup.options.offset = L.point(popup._baseOffset.x, popup._baseOffset.y);
+  popup._updatePosition();
+
+  const tip = el.querySelector(".leaflet-popup-tip-container");
+  el.style.marginLeft = "0px";
+  if (tip) {
+    tip.style.marginLeft = "";
+    tip.style.display = "";
+  }
+
+  const m = map.getContainer().getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const pad = 8;
+  let dx = 0,
+    dy = 0;
+  if (r.right > m.right - pad) dx = m.right - pad - r.right;
+  if (r.left + dx < m.left + pad) dx = m.left + pad - r.left;
+  if (r.bottom > m.bottom - pad) dy = m.bottom - pad - r.bottom;
+  if (r.top + dy < m.top + pad) dy = m.top + pad - r.top;
+
+  /* vertical nudges go through the popup offset — Leaflet sets an inline
+     `bottom`, so margin-top has no effect */
+  if (dy) {
+    popup.options.offset = L.point(popup._baseOffset.x, popup._baseOffset.y + dy);
+    popup._updatePosition();
+    if (tip) tip.style.display = "none";
+  }
+
+  if (dx) {
+    el.style.marginLeft = dx + "px";
+    if (tip) tip.style.marginLeft = -20 - dx + "px";
+  }
+}
+map.on("popupopen", clampPopup);
 
 const pins = L.layerGroup().addTo(map);
 let selected = null; // must pin a location before submitting
@@ -145,7 +209,7 @@ function renderPins() {
     }).addTo(pins)
       .bindPopup(`<h5>${esc(t(r.type))} — ${esc(t(r.severity))} · ${esc(t(r.status))}</h5>
         <p>${esc(r.description || t("No description"))}</p>
-        <small>${esc(r.location || "")} · ${timeAgo(r.created_at)}</small>${img}`);
+        <small>${esc(r.location || "")} · ${timeAgo(r.created_at)}</small>${img}`, POPUP_OPTS);
   });
 }
 
@@ -169,14 +233,18 @@ map.on("click", async (e) => {
     }),
   }).addTo(map);
   $("#locText").textContent = t("Looking up address…");
+  /* keep a handle on this pin: the visitor may submit or drop a new pin
+     before the geocoder answers, and a late reply must not overwrite it */
+  const sel = selected;
+  let name = t("Pinned location");
   try {
     const j = await (
       await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat=${selected.lat}&lon=${selected.lng}`,
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat=${sel.lat}&lon=${sel.lng}`,
       )
     ).json();
-    const a = j.address || {};
-    selected.name =
+    const a = (j && j.address) || {};
+    name =
       [
         a.suburb || a.neighbourhood || a.village,
         a.city || a.town || a.county,
@@ -186,9 +254,11 @@ map.on("click", async (e) => {
         .slice(0, 2)
         .join(", ") || t("Pinned location");
   } catch {
-    selected.name = t("Pinned location");
+    /* offline / rate-limited — keep the coordinate fallback */
   }
-  $("#locText").textContent = selected.name;
+  if (selected !== sel) return;
+  sel.name = name;
+  $("#locText").textContent = sel.name;
 });
 
 /* GPS button */

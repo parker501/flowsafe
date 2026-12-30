@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -30,9 +30,9 @@
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     />
     <!-- shared design system, then page-specific styles (?v= cache-buster) -->
-    <link rel="stylesheet" href="css/home.css?v=11" />
-    <link rel="stylesheet" href="css/floodmap.css?v=11" />
-    <link rel="stylesheet" href="css/widgets.css?v=5" />
+    <link rel="stylesheet" href="css/home.css?v=16" />
+    <link rel="stylesheet" href="css/floodmap.css?v=17" />
+    <link rel="stylesheet" href="css/widgets.css?v=7" />
   </head>
   <body>
     <!-- ================= NAVBAR (same as home) ================= -->
@@ -261,27 +261,75 @@
               >
               <span class="fm-tip-wib">WIB</span>
             </div>
+            <p class="fm-tip-intro" data-i18n="tipIntro">
+              A 72-hour view of this station. Four layers share one timeline:
+              river level, rainfall, official thresholds, and the hourly alert
+              ribbon.
+            </p>
             <ul class="fm-tip-legend">
-              <li>
-                <i class="ln" aria-hidden="true"></i>
-                <span data-i18n="tipLine"
-                  >River level — blue line, hourly readings</span
-                >
+              <li class="fm-tip-row" data-kind="line">
+                <span class="fm-tip-ic" aria-hidden="true"><i class="ln"></i></span>
+                <span class="fm-tip-main">
+                  <span class="fm-tip-name" data-i18n="tipLineT">River level</span>
+                  <span class="fm-tip-sub" data-i18n="tipLineS"
+                    >Blue line · hourly readings</span
+                  >
+                </span>
+                <span class="fm-tip-side">
+                  <span class="fm-tip-tag" data-i18n="tipLineTag">Line</span>
+                  <span class="fm-tip-unit" data-i18n="tipLineUnit">m</span>
+                </span>
               </li>
-              <li>
-                <i class="bar" aria-hidden="true"></i>
-                <span data-i18n="tipBars"
-                  >Rainfall — violet bars, mm per hour</span
-                >
+              <li class="fm-tip-row" data-kind="bars">
+                <span class="fm-tip-ic" aria-hidden="true"><i class="bar"></i></span>
+                <span class="fm-tip-main">
+                  <span class="fm-tip-name" data-i18n="tipBarsT">Rainfall</span>
+                  <span class="fm-tip-sub" data-i18n="tipBarsS"
+                    >Violet bars · mm per hour</span
+                  >
+                </span>
+                <span class="fm-tip-side">
+                  <span class="fm-tip-tag" data-i18n="tipBarsTag">Bars</span>
+                  <span class="fm-tip-unit" data-i18n="tipBarsUnit">mm/h</span>
+                </span>
               </li>
-              <li>
-                <i class="dash" aria-hidden="true"></i>
-                <span data-i18n="tipDash"
-                  >Dashed lines — official Alert / Warning / Danger
-                  thresholds</span
-                >
+              <li class="fm-tip-row" data-kind="limits">
+                <span class="fm-tip-ic" aria-hidden="true"><i class="dash"></i></span>
+                <span class="fm-tip-main">
+                  <span class="fm-tip-name" data-i18n="tipDashT"
+                    >Official thresholds</span
+                  >
+                  <span class="fm-tip-sub" data-i18n="tipDashS"
+                    >Dashed lines · Alert / Warning / Danger</span
+                  >
+                </span>
+                <span class="fm-tip-side">
+                  <span class="fm-tip-tag" data-i18n="tipDashTag">Limits</span>
+                  <span class="fm-tip-unit" data-i18n="tipDashUnit">m</span>
+                </span>
+              </li>
+              <li class="fm-tip-row" data-kind="status">
+                <span class="fm-tip-ic" aria-hidden="true"><i class="rib"></i></span>
+                <span class="fm-tip-main">
+                  <span class="fm-tip-name" data-i18n="tipRibT">Status ribbon</span>
+                  <span class="fm-tip-sub" data-i18n="tipRibS"
+                    >Colour strip · hourly alert level</span
+                  >
+                </span>
+                <span class="fm-tip-side">
+                  <span class="fm-tip-tag" data-i18n="tipRibTag">Status</span>
+                  <span class="fm-tip-unit" data-i18n="tipRibUnit">4 levels</span>
+                </span>
               </li>
             </ul>
+            <p class="fm-tip-how">
+              <strong data-i18n="tipHowK">Read together</strong>
+              <span data-i18n="tipHow"
+                >— when the blue line crosses a dashed threshold, the ribbon
+                changes colour for that hour; violet bars show rain that can
+                lift the river later.</span
+              >
+            </p>
             <div class="fm-tip-insight">
               <div class="k" data-i18n="tipInsight">Station insight</div>
               <div id="chartInsight"><!-- filled by js --></div>
@@ -292,7 +340,7 @@
             </div>
           </div>
         </div>
-        <div class="fm-panel">
+        <div class="fm-panel fm-panel--details">
           <div class="fm-panel-head">
             <h3 data-i18n="details">Area Details</h3>
             <span class="pill" id="dStatus">–</span>
@@ -342,8 +390,8 @@
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/floodmap.js?v=12"></script>
-    <script src="js/sfx.js?v=4"></script>
-    <script src="js/chatbot.js?v=2"></script>
+    <script src="js/floodmap.js?v=17"></script>
+    <script src="js/sfx.js?v=8"></script>
+    <script src="js/chatbot.js?v=3"></script>
   </body>
 </html>

@@ -36,7 +36,7 @@
     "Flooded road": "Jalan tergenang",
     "Property flooding": "Rumah/properti terendam",
     "Heavy rainfall": "Hujan lebat",
-    "Blocked drain": "Drainase tersumbat",
+    "Blocked drain": "Saluran tersumbat",
     Other: "Lainnya",
     Low: "Rendah",
     Moderate: "Sedang",
@@ -288,7 +288,7 @@
     "Useful resources": "Sumber daya berguna",
     "Save these before you need them. In an emergency, nobody searches calmly.":
       "Simpan ini sebelum kamu membutuhkannya. Saat darurat, tidak ada yang mencari dengan tenang.",
-    "Emergency number: 999": "Nomor darurat: 999",
+    "Emergency number: 112": "Nomor darurat: 112",
     "Indonesia's single emergency line for police, fire and ambulance. Save it, and teach everyone at home how to state their location clearly.":
       "Saluran darurat tunggal Indonesia untuk polisi, pemadam kebakaran, dan ambulans. Simpan, dan ajari semua orang di rumah cara menyebutkan lokasi dengan jelas.",
     "BMKG — official weather warnings": "BMKG — peringatan cuaca resmi",
@@ -308,8 +308,8 @@
       "fitur keselamatan terbaik yang pernah ada adalah lingkungan yang saling berbicara. Laporkan apa yang kamu lihat di",
     "— your 30 seconds might be someone else's early warning.":
       "— 30 detikmu bisa jadi peringatan dini bagi orang lain.",
-    "In a real emergency always call 999 · safety info is general guidance, follow official instructions":
-      "Dalam darurat sungguhan selalu hubungi 999 · info keselamatan bersifat panduan umum, ikuti instruksi resmi",
+    "In a real emergency always call 112 · safety info is general guidance, follow official instructions":
+      "Dalam darurat sungguhan selalu hubungi 112 · info keselamatan bersifat panduan umum, ikuti instruksi resmi",
 
     /* emergency kit */
     "Drinking water (3 days)": "Air minum (3 hari)",
@@ -328,6 +328,8 @@
       "Tas darurat lengkap — tetanggamu akan berterima kasih nanti.",
     "{n} of {total} packed — your progress saves automatically in this browser.":
       "{n} dari {total} siap — progresmu tersimpan otomatis di peramban ini.",
+    "No items ticked yet — tick a few before printing.":
+      "Belum ada item yang dicentang — centang beberapa sebelum mencetak.",
 
     /* map / footer shared bits */
     "Map data © OpenStreetMap contributors · tiles © CARTO · no API keys used":

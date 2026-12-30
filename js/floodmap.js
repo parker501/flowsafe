@@ -3107,9 +3107,27 @@ const I18N = {
     above: "above",
     below: "below",
     tipKicker: "How to read this chart",
-    tipLine: "River level — blue line, hourly readings",
-    tipBars: "Rainfall — violet bars, mm per hour",
-    tipDash: "Dashed lines — official Alert / Warning / Danger thresholds",
+    tipIntro:
+      "A 72-hour view of this station. Four layers share one timeline: river level, rainfall, official thresholds, and the hourly alert ribbon.",
+    tipHowK: "Read together",
+    tipHow:
+      "— when the blue line crosses a dashed threshold, the ribbon changes colour for that hour; violet bars show rain that can lift the river later.",
+    tipLineT: "River level",
+    tipLineS: "Blue line · hourly readings",
+    tipLineTag: "Line",
+    tipLineUnit: "m",
+    tipBarsT: "Rainfall",
+    tipBarsS: "Violet bars · mm per hour",
+    tipBarsTag: "Bars",
+    tipBarsUnit: "mm/h",
+    tipDashT: "Official thresholds",
+    tipDashS: "Dashed lines · Alert / Warning / Danger",
+    tipDashTag: "Limits",
+    tipDashUnit: "m",
+    tipRibT: "Status ribbon",
+    tipRibS: "Colour strip · hourly alert level",
+    tipRibTag: "Status",
+    tipRibUnit: "4 levels",
     tipInsight: "Station insight",
     tipProximity: (d, pos, lbl, v) =>
       `${d} m ${pos} the ${lbl} threshold (${v} m)`,
@@ -3121,6 +3139,21 @@ const I18N = {
     tipRainDry: "No rain recorded in this window.",
     tipSrc:
       "Official BMKG station reading · demo data · community reports are never mixed in",
+    areaKicker: "Area profile",
+    nearKicker: "Nearby stations",
+    nearHint: "click to inspect",
+    recKicker: "Station record",
+    areaTag: "official network · demo",
+    recId: "ID",
+    recGauge: "Gauge",
+    recCoords: "Coords",
+    recArea: "Area",
+    gaugeWL: "Pos Duga Air",
+    gaugeRF: "Pos Curah Hujan",
+    typeWL: "water level",
+    typeRF: "rainfall",
+    areaRoll: (n, prov, parts) =>
+      `${n} station${n === 1 ? "" : "s"} in ${prov}: ${parts}`,
   },
   id: {
     navHome: "Beranda",
@@ -3172,8 +3205,8 @@ const I18N = {
       flooded_road: "Jalan tergenang",
       blocked_drain: "Saluran tersumbat",
       dangerous_area: "Area berbahaya",
-      property_flooding: "Properti terendam",
-      heavy_rain: "Hujan deras",
+      property_flooding: "Rumah/properti terendam",
+      heavy_rain: "Hujan lebat",
       other: "Lainnya",
     },
     ago: (h) =>
@@ -3193,9 +3226,27 @@ const I18N = {
     above: "di atas",
     below: "di bawah",
     tipKicker: "Cara membaca grafik ini",
-    tipLine: "Muka air — garis biru, pembacaan per jam",
-    tipBars: "Curah hujan — batang ungu, mm per jam",
-    tipDash: "Garis putus-putus — ambang resmi Waspada / Siaga / Awas",
+    tipIntro:
+      "Tampilan 72 jam stasiun ini. Empat lapisan berbagi satu garis waktu: muka air, curah hujan, ambang resmi, dan pita status per jam.",
+    tipHowK: "Baca bersamaan",
+    tipHow:
+      "— saat garis biru melewati ambang putus-putus, pita status berganti warna pada jam itu; batang ungu menunjukkan hujan yang bisa menaikkan muka air kemudian.",
+    tipLineT: "Muka air",
+    tipLineS: "Garis biru · pembacaan per jam",
+    tipLineTag: "Garis",
+    tipLineUnit: "m",
+    tipBarsT: "Curah hujan",
+    tipBarsS: "Batang ungu · mm per jam",
+    tipBarsTag: "Batang",
+    tipBarsUnit: "mm/j",
+    tipDashT: "Ambang resmi",
+    tipDashS: "Garis putus-putus · Waspada / Siaga / Awas",
+    tipDashTag: "Batas",
+    tipDashUnit: "m",
+    tipRibT: "Pita status",
+    tipRibS: "Garis warna · level per jam",
+    tipRibTag: "Status",
+    tipRibUnit: "4 tingkat",
     tipInsight: "Insight stasiun",
     tipProximity: (d, pos, lbl, v) => `${d} m ${pos} ambang ${lbl} (${v} m)`,
     tipTop: " — ambang resmi tertinggi",
@@ -3208,6 +3259,20 @@ const I18N = {
     tipRainDry: "Tidak ada hujan tercatat pada rentang ini.",
     tipSrc:
       "Pembacaan resmi BMKG · data demo · laporan komunitas tidak pernah dicampur",
+    areaKicker: "Profil area",
+    nearKicker: "Stasiun terdekat",
+    nearHint: "klik untuk melihat",
+    recKicker: "Catatan stasiun",
+    areaTag: "jaringan resmi · demo",
+    recId: "ID",
+    recGauge: "Jenis pos",
+    recCoords: "Koordinat",
+    recArea: "Area",
+    gaugeWL: "Pos Duga Air",
+    gaugeRF: "Pos Curah Hujan",
+    typeWL: "muka air",
+    typeRF: "curah hujan",
+    areaRoll: (n, prov, parts) => `${n} stasiun di ${prov}: ${parts}`,
   },
 };
 let LANG = "en";
@@ -3304,6 +3369,21 @@ const esc = (s = "") =>
 /* reports submitted on report.html live in localStorage — merge them into
    the demo dataset so what residents report actually shows up here */
 const REPORTS_KEY = "flowsafe_reports_id_v1";
+/* report.html stores the human-readable form labels; map them onto the
+   canonical type keys and severity classes used by the demo feed. */
+const REPORT_TY = {
+  "Flooded road": "flooded_road",
+  "Blocked drain": "blocked_drain",
+  "Property flooding": "property_flooding",
+  "Heavy rainfall": "heavy_rain",
+  Other: "other",
+  flooded_road: "flooded_road",
+  blocked_drain: "blocked_drain",
+  dangerous_area: "dangerous_area",
+  property_flooding: "property_flooding",
+  heavy_rain: "heavy_rain",
+  other: "other",
+};
 function localReports() {
   try {
     const arr = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
@@ -3317,8 +3397,8 @@ function localReports() {
           Number.isFinite(r.lng),
       )
       .map((r) => ({
-        ty: r.type,
-        se: r.severity,
+        ty: REPORT_TY[r.type] || r.type,
+        se: r.severity === "moderate" ? "medium" : r.severity,
         vs: r.status,
         at: r.created_at,
         nm: r.location || "Community report",
@@ -3522,11 +3602,22 @@ function buildGroups() {
       <span class="cnt">${members.length} ${T("stations")}</span>
       <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
     head.addEventListener("click", () => {
-      openGroups.has(rg) ? openGroups.delete(rg) : openGroups.add(rg);
-      g.classList.toggle("open");
+      if (openGroups.has(rg)) openGroups.delete(rg);
+      else {
+        /* phones show one island panel at a time so the pill rows stay compact */
+        if (matchMedia("(max-width: 640px)").matches) {
+          openGroups.clear();
+          document
+            .querySelectorAll(".fm-group.open")
+            .forEach((el) => el.classList.remove("open"));
+        }
+        openGroups.add(rg);
+      }
+      g.classList.toggle("open", openGroups.has(rg));
     });
     const body = document.createElement("div");
     body.className = "fm-group-body";
+    body.dataset.rgName = RGNAME[LANG][rg];
     members.forEach((s) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -3552,6 +3643,7 @@ function select(id, fromMap) {
     .querySelectorAll(".fm-city")
     .forEach((b) => b.classList.toggle("on", b.dataset.id === id));
   if (!openGroups.has(s.rg)) {
+    if (matchMedia("(max-width: 640px)").matches) openGroups.clear();
     openGroups.add(s.rg);
     buildGroups();
     applySearch();
@@ -3777,6 +3869,17 @@ function renderChartTip(s, n, off, lvl, rain, isWL) {
             Math.abs(trend).toFixed(2),
           ),
         );
+      /* rain context — same window, same clock: did rain accompany the move? */
+      let peak = 0,
+        peakI = 0;
+      (rain || []).forEach((v, i) => {
+        if ((v || 0) > peak) {
+          peak = v || 0;
+          peakI = i;
+        }
+      });
+      if (peak > 0) lines.push(T("tipRainPeak")(peak.toFixed(1), hhmm(peakI)));
+      else lines.push(T("tipRainDry"));
     }
   } else {
     let peak = 0,
@@ -3842,6 +3945,28 @@ function renderDetails() {
     .sort((a, b) => a.d - b.d)
     .slice(0, 3);
 
+  /* area profile: the closest monitoring stations around this one, plus the
+     station's record and a status roll-up for its province. Clicking a nearby
+     station re-selects it, so the trend chart and map stay in sync. */
+  const ST_ORDER = ["normal", "alert", "warning", "danger"];
+  const nearSt = DATA.stations
+    .filter((x) => x.id !== s.id)
+    .map((x) => ({ x, d: haversineKm(s.lat, s.lon, x.lat, x.lon) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 3);
+  const areaKey = s.prov || RGNAME[LANG][s.rg];
+  const peers = s.prov
+    ? DATA.stations.filter((x) => x.prov === s.prov)
+    : DATA.stations.filter((x) => x.rg === s.rg);
+  const rollParts = ["danger", "warning", "alert", "normal"]
+    .map((k) => ({ k, n: peers.filter((x) => x.st === k).length }))
+    .filter((c) => c.n > 0)
+    .map((c) => `${c.n} ${T("s" + ST_ORDER.indexOf(c.k))}`)
+    .join(" · ");
+  const kmTxt = (d) => (d < 100 ? d.toFixed(1) : String(Math.round(d))) + " km";
+  const ICON_WL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8.5c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/><path d="M3 12.5c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/><path d="M3 16.5c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/></svg>`;
+  const ICON_RF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2s6 6.3 6 10.8a6 6 0 0 1-12 0c0-4.5 6-10.8 6-10.8z"/></svg>`;
+
   $("details").innerHTML = `
     <div class="fm-det-name">${s.nm}</div>
     <div class="fm-det-loc">${s.district} · ${s.prov || ""} · ${RGNAME[LANG][s.rg]}</div>
@@ -3856,7 +3981,39 @@ function renderDetails() {
       <h5>${T("nearHaz")}</h5>
       ${hzs.length ? hzs.map((h) => `<div class="fm-mini"><i class="hz"></i><div><div>${esc(T("ty")[h.r.ty] || h.r.ty)} · ${esc(h.r.se)}</div><div class="l">${esc(h.r.nm)} · ${Math.round(h.d)} km · ${T("ago")(agoH(h.r.at))}</div></div></div>`).join("") : `<div class="fm-none">${T("none")}</div>`}
     </div>
-    <p class="fm-det-note">${T("detNote")}</p>`;
+    <p class="fm-det-note">${T("detNote")}</p>
+    <div class="fm-area">
+      <div class="fm-tip-head">
+        <span class="fm-tip-kicker">${T("areaKicker")}</span>
+        <span class="fm-tip-wib">${esc(areaKey)}</span>
+      </div>
+      <div>
+        <div class="fm-area-sub"><span class="k">${T("nearKicker")}</span><span class="hint">${T("nearHint")}</span></div>
+        <div class="fm-near">
+          ${nearSt.map(({ x, d }) => `<button type="button" class="fm-near-row" data-near="${x.id}" data-kind="${x.ty === "water_level" ? "line" : "bars"}">
+              <span class="fm-near-ic" aria-hidden="true">${x.ty === "water_level" ? ICON_WL : ICON_RF}</span>
+              <span class="fm-near-main">
+                <span class="fm-near-name" title="${esc(x.nm)}">${esc(x.nm)}</span>
+                <span class="fm-near-sub">${esc(x.district || areaKey)} · ${x.ty === "water_level" ? T("typeWL") : T("typeRF")}</span>
+              </span>
+              <span class="fm-near-side">
+                <span class="fm-near-st"><i class="dot ${SEV[x.st]}"></i>${T("s" + ST_ORDER.indexOf(x.st))}</span>
+                <span class="fm-near-dist">${kmTxt(d)}</span>
+              </span>
+            </button>`).join("")}
+        </div>
+      </div>
+      <div class="fm-area-rec" aria-label="${T("recKicker")}">
+        <div class="fm-area-sub"><span class="k">${T("recKicker")}</span><span class="hint">${T("areaTag")}</span></div>
+        <dl class="fm-rec">
+          <div><dt>${T("recId")}</dt><dd>${esc(s.id)}</dd></div>
+          <div><dt>${T("recGauge")}</dt><dd>${isWL ? T("gaugeWL") : T("gaugeRF")}</dd></div>
+          <div><dt>${T("recCoords")}</dt><dd>${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}</dd></div>
+          <div><dt>${T("recArea")}</dt><dd>${esc(s.district || areaKey)}</dd></div>
+        </dl>
+        <p class="fm-area-roll">${T("areaRoll")(peers.length, esc(areaKey), rollParts)}</p>
+      </div>
+    </div>`;
 }
 
 /* ---------------- community feed ---------------- */
@@ -3948,6 +4105,12 @@ function setLang(l) {
 /* ---------------- wiring ---------------- */
 $("q").addEventListener("input", applySearch);
 $("win").addEventListener("change", renderChart);
+/* Area Details → Nearby stations: clicking a row selects that station, which
+   re-syncs the map, the trend chart and the details panel together. */
+$("details").addEventListener("click", (e) => {
+  const row = e.target.closest("[data-near]");
+  if (row) select(row.dataset.near);
+});
 
 /* the chart sizes its view-box from the container width (see chartW), so a
    viewport change needs a redraw — debounced to keep dragging cheap */

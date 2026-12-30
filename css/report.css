@@ -125,7 +125,9 @@ a {
 .nav {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  /* above Leaflet's map controls (z-index 1000) so the open mobile menu
+     never lets the map's +/- zoom buttons or attribution show through */
+  z-index: 1500;
   background: rgba(10, 10, 11, 0.82);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
@@ -253,7 +255,10 @@ a {
 .lang-drop-menu {
   position: absolute;
   top: 100%;
-  right: 0;
+  /* centred on screen under the navbar, not pinned to a screen edge */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   min-width: 110px;
   padding: 8px 0;
   border: 1px solid var(--line);
@@ -272,7 +277,7 @@ a {
 }
 .lang-drop-menu .lang-drop-opt {
   width: 100%;
-  text-align: left;
+  text-align: center;
   padding: 9px 16px;
   border: 0;
   background: transparent;

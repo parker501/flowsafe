@@ -28,11 +28,11 @@
       before:
         'Before the water arrives: know your route to higher ground, move valuables off the floor, keep drains clear, and pack a small emergency kit. The <a href="safety-guide.html">Safety Guide</a> has the full checklist.',
       during:
-        "Never walk or drive through floodwater. Move upstairs or uphill, stay away from electrical poles and fallen cables, and follow official evacuation orders. If life is at risk, call <strong>999</strong>.",
+        "Never walk or drive through floodwater. Move upstairs or uphill, stay away from electrical poles and fallen cables, and follow official evacuation orders. If life is at risk, call <strong>112</strong>.",
       after:
         'Wait for the all-clear before going home. Avoid contact with floodwater, photograph damage before cleaning, and report broken roads or hazards on the <a href="report.html">Report a Hazard</a> page.',
       emergency:
-        'Indonesia\'s emergency line is <strong>999</strong>. State your location first, then what is happening. For weather warnings check <a href="https://www.bmkg.go.id" target="_blank" rel="noopener">BMKG</a>; for evacuation info check <a href="https://www.bnpb.go.id" target="_blank" rel="noopener">BNPB</a>.',
+        'Indonesia\'s emergency line is <strong>112</strong>. State your location first, then what is happening. For weather warnings check <a href="https://www.bmkg.go.id" target="_blank" rel="noopener">BMKG</a>; for evacuation info check <a href="https://www.bnpb.go.id" target="_blank" rel="noopener">BNPB</a>.',
       report:
         'Open <a href="report.html">Report a Hazard</a>, drop a pin on the map, pick the hazard type and severity, add a short description, then submit. Reports stay pending until a moderator verifies them.',
       map: 'The <a href="floodmap.html">Flood Map</a> shows monitored stations, verified hazards, and resident reports on one map. Click a marker for details.',
@@ -69,11 +69,11 @@
       before:
         'Sebelum air datang: tahu rute ke tempat lebih tinggi, pindahkan barang berharga dari lantai, bersihkan saluran air, dan siapkan tas darurat. Checklist lengkapnya ada di <a href="safety-guide.html">Panduan Keselamatan</a>.',
       during:
-        "Jangan pernah berjalan atau berkendara melewati air banjir. Naik ke lantai atas atau tempat lebih tinggi, jauhi tiang listrik dan kabel jatuh, dan ikuti perintah evakuasi resmi. Kalau nyawa terancam, hubungi <strong>999</strong>.",
+        "Jangan pernah berjalan atau berkendara melewati air banjir. Naik ke lantai atas atau tempat lebih tinggi, jauhi tiang listrik dan kabel jatuh, dan ikuti perintah evakuasi resmi. Kalau nyawa terancam, hubungi <strong>112</strong>.",
       after:
         'Tunggu aba-aba aman sebelum pulang. Hindari kontak dengan air banjir, foto kerusakan sebelum membersihkan, dan laporkan jalan rusak atau bahaya di halaman <a href="report.html">Laporkan Bahaya</a>.',
       emergency:
-        'Nomor darurat Indonesia adalah <strong>999</strong>. Sebutkan lokasi dulu, lalu situasinya. Untuk peringatan cuaca cek <a href="https://www.bmkg.go.id" target="_blank" rel="noopener">BMKG</a>; untuk info evakuasi cek <a href="https://www.bnpb.go.id" target="_blank" rel="noopener">BNPB</a>.',
+        'Nomor darurat Indonesia adalah <strong>112</strong>. Sebutkan lokasi dulu, lalu situasinya. Untuk peringatan cuaca cek <a href="https://www.bmkg.go.id" target="_blank" rel="noopener">BMKG</a>; untuk info evakuasi cek <a href="https://www.bnpb.go.id" target="_blank" rel="noopener">BNPB</a>.',
       report:
         'Buka <a href="report.html">Laporkan Bahaya</a>, tandai lokasi di peta, pilih jenis dan tingkat keparahan, tambahkan deskripsi singkat, lalu kirim. Laporan berstatus menunggu sampai moderator memverifikasi.',
       map: '<a href="floodmap.html">Peta Banjir</a> menampilkan stasiun pantau, bahaya terverifikasi, dan laporan warga dalam satu peta. Klik penanda untuk detail.',
@@ -221,7 +221,7 @@
     const t = text.toLowerCase();
 
     if (/\b(kit|tas darurat|emergency bag)\b/.test(t)) return "kit";
-    if (/\b(emergenc|999|ambulance|ambulans|police|fire|darurat|pemadam)/.test(t))
+    if (/\b(emergenc|112|999|ambulance|ambulans|police|fire|darurat|pemadam)/.test(t))
       return "emergency";
     if (/\b(report|hazard|laporkan|lapor|pelaporan|bahaya)/.test(t))
       return "report";
