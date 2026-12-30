@@ -574,47 +574,16 @@ main {
   margin-top: 12px;
   font-size: 15px;
 }
-.loves {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-.love {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 24px;
-  transition: 0.2s;
-}
-.love:hover {
-  border-color: #4a4a52;
-  transform: translateY(-3px);
-}
-.love .ico {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  margin-bottom: 16px;
-}
-.love h3 {
-  font-size: 16px;
-  margin-bottom: 7px;
-}
-.love p {
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
 /* ════════════════════════════════════════════════════════════════
-   WHAT WE LOVE — BOOK CARDS (finished version)
+   WHAT WE LOVE — BOOK CARDS
    Every card is a page of a book. The real photo sits underneath;
-   the page carries the text and a folded corner. Hover (or tap on
-   phones, or focus with a keyboard) turns the page and reveals the
-   photo, like flipping to the picture in a book.
+   the page carries the text and a folded corner. Hover (desktop),
+   tap (phones) or keyboard focus turns the page and reveals the photo.
+
+   Desktops / tablets keep the 3-up grid. Phones get their own layout:
+   a swipeable "shelf" — covers run horizontally with scroll-snap, one
+   centred at a time, with pager dots underneath, instead of one very
+   tall column of covers.
    ════════════════════════════════════════════════════════════════ */
 .personality-section {
   --curl: 46px; /* folded corner size */
@@ -622,22 +591,35 @@ main {
 }
 .personality-section .loves {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 .personality-section .love {
   position: relative;
   padding: 0;
   overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: 22px;
   aspect-ratio: 4 / 3;
   background: var(--panel-2);
   perspective: 1200px;
   cursor: pointer;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.6s ease;
 }
 .personality-section .love:focus-visible {
   outline: 2px solid #6a6a72;
   outline-offset: 2px;
+}
+.personality-section .love h3 {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+.personality-section .love p {
+  font-size: 13.5px;
+  color: var(--muted);
 }
 /* the real photo — under the page, revealed when the page turns */
 .personality-section .love-photo {
@@ -740,51 +722,162 @@ main {
     transform 0.45s ease 0.15s;
   pointer-events: none;
 }
-/* ── the page turn: hover / tap (.open) / keyboard focus ── */
-.personality-section .love:hover .love-page,
+/* ── the page turn: tap (.open) / keyboard focus ── */
 .personality-section .love.open .love-page,
 .personality-section .love:focus-visible .love-page {
   transform: rotateY(-88deg);
 }
-.personality-section .love:hover .love-photo,
 .personality-section .love.open .love-photo,
 .personality-section .love:focus-visible .love-photo {
   transform: scale(1.02);
   filter: saturate(1.12) contrast(1.06) brightness(1);
 }
-.personality-section .love:hover::after,
 .personality-section .love.open::after,
 .personality-section .love:focus-visible::after {
   opacity: 1;
 }
-.personality-section .love:hover .page-curl,
 .personality-section .love.open .page-curl,
 .personality-section .love:focus-visible .page-curl {
   opacity: 0;
 }
-.personality-section .love:hover .love-cap,
 .personality-section .love.open .love-cap,
 .personality-section .love:focus-visible .love-cap {
   opacity: 1;
   transform: none;
 }
-@media (max-width: 640px) {
-  .personality-section {
-    --curl: 36px;
+/* ── desktop hover — only where a real pointer can hover, so a tap on a
+      phone can never leave a stuck :hover state that fights the tap ── */
+@media (hover: hover) and (pointer: fine) {
+  .personality-section .love:hover {
+    transform: translateY(-3px);
+    border-color: #4a4a52;
+  }
+  .personality-section .love:hover .love-page {
+    transform: rotateY(-88deg);
+  }
+  .personality-section .love:hover .love-photo {
+    transform: scale(1.02);
+    filter: saturate(1.12) contrast(1.06) brightness(1);
+  }
+  .personality-section .love:hover::after {
+    opacity: 1;
+  }
+  .personality-section .love:hover .page-curl {
+    opacity: 0;
+  }
+  .personality-section .love:hover .love-cap {
+    opacity: 1;
+    transform: none;
   }
 }
+
+/* ── phones: the swipeable shelf ─────────────────────────────── */
+.love-hint {
+  display: none;
+}
+@media (max-width: 639px) {
+  .personality-section {
+    --curl: 34px;
+  }
+  .love-hint {
+    display: block;
+    margin: -14px 0 14px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--faint);
+  }
+  .personality-section .loves {
+    display: flex;
+    gap: 12px;
+    margin-inline: -16px; /* bleed to the screen edges */
+    padding: 4px 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .personality-section .loves::-webkit-scrollbar {
+    display: none;
+  }
+  .personality-section .love {
+    flex: 0 0 78%; /* the next cover peeks in from the right */
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    border-radius: 20px;
+  }
+  .personality-section .love-page {
+    padding: 18px;
+  }
+  .personality-section .love-num {
+    top: 14px;
+    left: 14px;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .personality-section .love h3 {
+    margin-bottom: 6px;
+  }
+  .personality-section .love p {
+    font-size: 12.5px;
+  }
+}
+
+/* pager dots for the shelf — hidden while the grid layout is active */
+.love-dots {
+  display: none;
+}
+@media (max-width: 639px) {
+  .love-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .love-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #2c2c32;
+    cursor: pointer;
+    transition:
+      width 0.25s ease,
+      background 0.25s ease;
+  }
+  .love-dot.is-on {
+    width: 22px;
+    background: #f4f4f5;
+  }
+  .love-dot:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .personality-section .love-page {
     transition: opacity 0.25s ease;
   }
-  .personality-section .love:hover .love-page,
   .personality-section .love.open .love-page,
-  .personality-section .love:focus-visible .love-page {
+  .personality-section .love:focus-visible .love-page,
+  .personality-section .love:hover .love-page {
     transform: none;
     opacity: 0;
   }
+  .personality-section .love:hover {
+    transform: none;
+  }
+  .personality-section .love:hover .love-photo {
+    transform: none;
+  }
+  .love-dot {
+    transition: none;
+  }
 }
-
 /* Contact card icon — colored logo in original brand colors */
 .contact-media {
   width: 66px;
@@ -939,7 +1032,7 @@ main {
     grid-template-columns: repeat(2, 1fr);
   }
   .contact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
 }
 
@@ -1101,12 +1194,6 @@ footer b {
     grid-template-columns: 1fr;
     gap: 34px;
   }
-  .loves {
-    grid-template-columns: 1fr;
-  }
-  .duo {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ================= RESPONSIVE — ABOUT US ================= */
@@ -1145,17 +1232,13 @@ footer b {
   }
 
   .personality-section .loves {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
   .personality-section .love {
-    border-radius: 24px;
-    /* one column turns the 4:3 book covers into ~550px-tall empty pages on
-       a tablet. Cap the height so each card stays a card, not a poster. */
-    max-height: 420px;
+    border-radius: 18px;
   }
-  .personality-section .love-body {
-    padding: 24px 24px 24px 24px;
+  .personality-section .love-page {
+    padding: 20px;
   }
 
   .duo {
@@ -1180,6 +1263,15 @@ footer b {
   }
 }
 
+/* phones: the team cards stack, but stay a readable width instead of
+   stretching into one huge square */
+@media (max-width: 560px) {
+  .duo {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+}
+
 @media (max-width: 480px) {
   .hero {
     padding: 50px 16px 0;
@@ -1193,18 +1285,6 @@ footer b {
 
   .split .photo {
     max-height: 300px;
-  }
-
-  .personality-section .love-body {
-    padding: 20px 16px;
-  }
-  .personality-section .page-curl {
-    width: 40px;
-    height: 40px;
-  }
-  .personality-section .love:hover .page-curl {
-    width: 55px;
-    height: 55px;
   }
 
   .member p {
